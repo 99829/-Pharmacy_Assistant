@@ -5,10 +5,14 @@ Run from the backend/ folder:
 Then open http://localhost:8000/docs
 """
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.db.session import get_db
 
 
 def create_app() -> FastAPI:
@@ -30,9 +34,20 @@ def create_app() -> FastAPI:
     )
 
     @app.get("/health", tags=["system"])
-    def health() -> dict[str, str]:
-        """Simple check that the server is up. Used by hosting platforms too."""
-        return {"status": "ok", "env": settings.app_env, "version": settings.app_version}
+    def health(db: Session = Depends(get_db)) -> dict[str, str]:
+        """Check that the server and the database are up. Used by hosting platforms too."""
+        try:
+            db.execute(text("SELECT 1"))
+            database = "ok"
+        except SQLAlchemyError:
+            database = "unavailable"
+
+        return {
+            "status": "ok" if database == "ok" else "degraded",
+            "database": database,
+            "env": settings.app_env,
+            "version": settings.app_version,
+        }
 
     return app
 

@@ -18,6 +18,9 @@ htmlcov/
 # --- Databases & generated data ---
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
 *.db
 chroma_data/
 data/raw_labels/
