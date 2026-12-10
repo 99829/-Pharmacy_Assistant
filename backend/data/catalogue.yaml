@@ -1,0 +1,839 @@
+# Demo medicine catalogue (62 products, 8 categories).
+#
+# ⚠️ DEMO DATA. Prices are approximate and for illustration only; they are not a real
+#    price list. Brand names appear only as aliases (what pharmacies type in chat).
+#
+# Fields
+#   sku           unique product code
+#   name          unique display name (generic + strength)
+#   form          TABLET | CAPSULE | SYRUP | SUSPENSION | INJECTION | DROPS | CREAM | INHALER | SACHET
+#   category      FEVER_PAIN | ANTIBIOTIC | COUGH_COLD | GASTRO | ALLERGY | DIABETES | CARDIAC | VITAMINS
+#   unit_price    distributor's price to the pharmacy, per pack (quoted string -> exact Decimal)
+#   mrp           maximum retail price per pack
+#   gst_rate      optional, default "5" (most medicines are 5% after India's Sept 2025 GST change;
+#                 the field exists so individual products can differ)
+#   ingredients   active ingredients; names must exist in knowledge_base/ingredient_map.yaml
+#   aliases       lowercase names people type: brands, short forms. Must be unique across the file.
+#                 Deliberately NOT included: bare generic names shared by several products
+#                 (e.g. "paracetamol"), so the bot has to ask "500mg or 650mg?".
+
+medicines:
+  # ===================================================================== FEVER_PAIN
+  - sku: PCM500-15
+    name: Paracetamol 500mg
+    generic_name: Paracetamol
+    strength: 500mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Paracetamol 500mg
+    category: FEVER_PAIN
+    unit_price: "18.00"
+    mrp: "22.00"
+    ingredients: [{name: paracetamol, strength: 500mg}]
+    aliases: [crocin, crocin 500, calpol 500, pcm 500, paracetamol 500, paracip 500]
+
+  - sku: PCM650-15
+    name: Paracetamol 650mg
+    generic_name: Paracetamol
+    strength: 650mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Paracetamol 650mg
+    category: FEVER_PAIN
+    unit_price: "29.00"
+    mrp: "34.00"
+    ingredients: [{name: paracetamol, strength: 650mg}]
+    aliases: [dolo 650, dolo, calpol 650, crocin 650, pcm 650, paracetamol 650]
+
+  - sku: PCM250S-60
+    name: Paracetamol 250mg/5ml Suspension
+    generic_name: Paracetamol
+    strength: 250mg/5ml
+    form: SUSPENSION
+    pack_size: 60 ml bottle
+    composition: Paracetamol 250mg per 5ml
+    category: FEVER_PAIN
+    unit_price: "32.00"
+    mrp: "40.00"
+    ingredients: [{name: paracetamol, strength: 250mg/5ml}]
+    aliases: [calpol syrup, calpol 250 syrup, dolo 250 syrup, paracetamol syrup, pcm syrup, fever syrup]
+
+  - sku: IBU400-15
+    name: Ibuprofen 400mg
+    generic_name: Ibuprofen
+    strength: 400mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Ibuprofen 400mg
+    category: FEVER_PAIN
+    unit_price: "14.00"
+    mrp: "18.00"
+    ingredients: [{name: ibuprofen, strength: 400mg}]
+    aliases: [brufen 400, brufen, ibugesic 400, ibuprofen 400]
+
+  - sku: IBUPCM-20
+    name: Ibuprofen 400mg + Paracetamol 325mg
+    generic_name: Ibuprofen + Paracetamol
+    strength: 400mg + 325mg
+    form: TABLET
+    pack_size: 20 tablets/strip
+    composition: Ibuprofen 400mg + Paracetamol 325mg
+    category: FEVER_PAIN
+    unit_price: "36.00"
+    mrp: "45.00"
+    ingredients: [{name: ibuprofen, strength: 400mg}, {name: paracetamol, strength: 325mg}]
+    aliases: [combiflam, combiflam tab, ibuprofen paracetamol]
+
+  - sku: DIC50-10
+    name: Diclofenac 50mg
+    generic_name: Diclofenac
+    strength: 50mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Diclofenac sodium 50mg (gastro-resistant)
+    category: FEVER_PAIN
+    unit_price: "15.00"
+    mrp: "20.00"
+    ingredients: [{name: diclofenac, strength: 50mg}]
+    aliases: [voveran 50, voveran, dynapar 50, diclofenac 50]
+
+  - sku: ACEPCM-10
+    name: Aceclofenac 100mg + Paracetamol 325mg
+    generic_name: Aceclofenac + Paracetamol
+    strength: 100mg + 325mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Aceclofenac 100mg + Paracetamol 325mg
+    category: FEVER_PAIN
+    unit_price: "38.00"
+    mrp: "48.00"
+    ingredients: [{name: aceclofenac, strength: 100mg}, {name: paracetamol, strength: 325mg}]
+    aliases: [zerodol p, zerodol-p, hifenac p, aceclofenac paracetamol]
+
+  - sku: MEFDIC-10
+    name: Mefenamic Acid 250mg + Dicyclomine 10mg
+    generic_name: Mefenamic Acid + Dicyclomine
+    strength: 250mg + 10mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Mefenamic acid 250mg + Dicyclomine hydrochloride 10mg
+    category: FEVER_PAIN
+    unit_price: "32.00"
+    mrp: "42.00"
+    ingredients: [{name: mefenamic acid, strength: 250mg}, {name: dicyclomine, strength: 10mg}]
+    aliases: [meftal spas, meftal-spas, mefenamic dicyclomine]
+
+  - sku: NIM100-10
+    name: Nimesulide 100mg
+    generic_name: Nimesulide
+    strength: 100mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Nimesulide 100mg
+    category: FEVER_PAIN
+    unit_price: "12.00"
+    mrp: "16.00"
+    ingredients: [{name: nimesulide, strength: 100mg}]
+    aliases: [nise, nise 100, nimulid, nimesulide 100]
+
+  # ===================================================================== ANTIBIOTIC
+  - sku: AZI500-3
+    name: Azithromycin 500mg
+    generic_name: Azithromycin
+    strength: 500mg
+    form: TABLET
+    pack_size: 3 tablets/strip
+    composition: Azithromycin 500mg
+    category: ANTIBIOTIC
+    unit_price: "65.00"
+    mrp: "90.00"
+    ingredients: [{name: azithromycin, strength: 500mg}]
+    aliases: [azee 500, azithral 500, azithro 500, azithromycin 500, azax 500]
+
+  - sku: AZI250-6
+    name: Azithromycin 250mg
+    generic_name: Azithromycin
+    strength: 250mg
+    form: TABLET
+    pack_size: 6 tablets/strip
+    composition: Azithromycin 250mg
+    category: ANTIBIOTIC
+    unit_price: "70.00"
+    mrp: "95.00"
+    ingredients: [{name: azithromycin, strength: 250mg}]
+    aliases: [azee 250, azithral 250, azithro 250, azithromycin 250]
+
+  - sku: AMX500-10
+    name: Amoxicillin 500mg
+    generic_name: Amoxicillin
+    strength: 500mg
+    form: CAPSULE
+    pack_size: 10 capsules/strip
+    composition: Amoxicillin 500mg
+    category: ANTIBIOTIC
+    unit_price: "55.00"
+    mrp: "72.00"
+    ingredients: [{name: amoxicillin, strength: 500mg}]
+    aliases: [mox 500, novamox 500, amoxicillin 500, amoxy 500]
+
+  - sku: AMC625-10
+    name: Amoxicillin 500mg + Clavulanic Acid 125mg
+    generic_name: Amoxicillin + Clavulanic Acid
+    strength: 500mg + 125mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Amoxicillin 500mg + Clavulanic acid 125mg
+    category: ANTIBIOTIC
+    unit_price: "160.00"
+    mrp: "210.00"
+    ingredients: [{name: amoxicillin, strength: 500mg}, {name: clavulanic acid, strength: 125mg}]
+    aliases: [augmentin 625, augmentin, clavam 625, moxikind cv 625, amox clav 625, amoxyclav 625]
+
+  - sku: CFX200-10
+    name: Cefixime 200mg
+    generic_name: Cefixime
+    strength: 200mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Cefixime 200mg
+    category: ANTIBIOTIC
+    unit_price: "85.00"
+    mrp: "110.00"
+    ingredients: [{name: cefixime, strength: 200mg}]
+    aliases: [taxim o 200, taxim-o 200, zifi 200, mahacef 200, cefixime 200]
+
+  - sku: CIP500-10
+    name: Ciprofloxacin 500mg
+    generic_name: Ciprofloxacin
+    strength: 500mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Ciprofloxacin 500mg
+    category: ANTIBIOTIC
+    unit_price: "42.00"
+    mrp: "55.00"
+    ingredients: [{name: ciprofloxacin, strength: 500mg}]
+    aliases: [ciplox 500, cifran 500, cipro 500, ciprofloxacin 500]
+
+  - sku: OFX200-10
+    name: Ofloxacin 200mg
+    generic_name: Ofloxacin
+    strength: 200mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Ofloxacin 200mg
+    category: ANTIBIOTIC
+    unit_price: "45.00"
+    mrp: "60.00"
+    ingredients: [{name: ofloxacin, strength: 200mg}]
+    aliases: [zanocin 200, oflox 200, ofloxacin 200]
+
+  - sku: DOX100-10
+    name: Doxycycline 100mg
+    generic_name: Doxycycline
+    strength: 100mg
+    form: CAPSULE
+    pack_size: 10 capsules/strip
+    composition: Doxycycline 100mg
+    category: ANTIBIOTIC
+    unit_price: "48.00"
+    mrp: "65.00"
+    ingredients: [{name: doxycycline, strength: 100mg}]
+    aliases: [doxy 100, doxy, doxycycline 100]
+
+  - sku: MTZ400-15
+    name: Metronidazole 400mg
+    generic_name: Metronidazole
+    strength: 400mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Metronidazole 400mg
+    category: ANTIBIOTIC
+    unit_price: "18.00"
+    mrp: "24.00"
+    ingredients: [{name: metronidazole, strength: 400mg}]
+    aliases: [flagyl 400, flagyl, metrogyl 400, metronidazole 400]
+
+  - sku: CXM500-10
+    name: Cefuroxime 500mg
+    generic_name: Cefuroxime
+    strength: 500mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Cefuroxime axetil 500mg
+    category: ANTIBIOTIC
+    unit_price: "320.00"
+    mrp: "420.00"
+    ingredients: [{name: cefuroxime, strength: 500mg}]
+    aliases: [ceftum 500, zocef 500, cefuroxime 500]
+
+  # ===================================================================== COUGH_COLD
+  - sku: MLC-10
+    name: Montelukast 10mg + Levocetirizine 5mg
+    generic_name: Montelukast + Levocetirizine
+    strength: 10mg + 5mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Montelukast 10mg + Levocetirizine 5mg
+    category: COUGH_COLD
+    unit_price: "120.00"
+    mrp: "165.00"
+    ingredients: [{name: montelukast, strength: 10mg}, {name: levocetirizine, strength: 5mg}]
+    aliases: [montair lc, montair-lc, montek lc, mont lc, montelukast levocetirizine]
+
+  - sku: AMB30S-100
+    name: Ambroxol 30mg/5ml Syrup
+    generic_name: Ambroxol
+    strength: 30mg/5ml
+    form: SYRUP
+    pack_size: 100 ml bottle
+    composition: Ambroxol hydrochloride 30mg per 5ml
+    category: COUGH_COLD
+    unit_price: "48.00"
+    mrp: "65.00"
+    ingredients: [{name: ambroxol, strength: 30mg/5ml}]
+    aliases: [ambrodil syrup, ambrodil, ambroxol syrup]
+
+  - sku: ASLS-100
+    name: Ambroxol + Levosalbutamol + Guaifenesin Syrup
+    generic_name: Ambroxol + Levosalbutamol + Guaifenesin
+    strength: 30mg + 1mg + 50mg per 5ml
+    form: SYRUP
+    pack_size: 100 ml bottle
+    composition: Ambroxol 30mg + Levosalbutamol 1mg + Guaifenesin 50mg per 5ml
+    category: COUGH_COLD
+    unit_price: "90.00"
+    mrp: "120.00"
+    ingredients:
+      - {name: ambroxol, strength: 30mg/5ml}
+      - {name: levosalbutamol, strength: 1mg/5ml}
+      - {name: guaifenesin, strength: 50mg/5ml}
+    aliases: [ascoril ls, ascoril ls syrup, ascoril, ls syrup]
+
+  - sku: SIN-10
+    name: Paracetamol 500mg + Phenylephrine 10mg + Chlorpheniramine 2mg
+    generic_name: Paracetamol + Phenylephrine + Chlorpheniramine
+    strength: 500mg + 10mg + 2mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Paracetamol 500mg + Phenylephrine 10mg + Chlorpheniramine maleate 2mg
+    category: COUGH_COLD
+    unit_price: "38.00"
+    mrp: "50.00"
+    ingredients:
+      - {name: paracetamol, strength: 500mg}
+      - {name: phenylephrine, strength: 10mg}
+      - {name: chlorpheniramine, strength: 2mg}
+    aliases: [sinarest, sinarest tab, cold tablet]
+
+  - sku: XYL01-10
+    name: Xylometazoline 0.1% Nasal Drops
+    generic_name: Xylometazoline
+    strength: 0.1% w/v
+    form: DROPS
+    pack_size: 10 ml bottle
+    composition: Xylometazoline hydrochloride 0.1% w/v
+    category: COUGH_COLD
+    unit_price: "72.00"
+    mrp: "95.00"
+    ingredients: [{name: xylometazoline, strength: 0.1%}]
+    aliases: [otrivin, otrivin adult, xylometazoline drops, nasal drops]
+
+  - sku: SAL100-200
+    name: Salbutamol 100mcg Inhaler
+    generic_name: Salbutamol
+    strength: 100mcg/dose
+    form: INHALER
+    pack_size: 200 metered doses
+    composition: Salbutamol 100mcg per actuation
+    category: COUGH_COLD
+    unit_price: "105.00"
+    mrp: "140.00"
+    ingredients: [{name: salbutamol, strength: 100mcg}]
+    aliases: [asthalin inhaler, asthalin, salbutamol inhaler, albuterol inhaler]
+
+  # ===================================================================== ALLERGY
+  - sku: CET10-10
+    name: Cetirizine 10mg
+    generic_name: Cetirizine
+    strength: 10mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Cetirizine hydrochloride 10mg
+    category: ALLERGY
+    unit_price: "12.00"
+    mrp: "18.00"
+    ingredients: [{name: cetirizine, strength: 10mg}]
+    aliases: [okacet, cetzine, cetirizine 10]
+
+  - sku: LCZ5-10
+    name: Levocetirizine 5mg
+    generic_name: Levocetirizine
+    strength: 5mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Levocetirizine dihydrochloride 5mg
+    category: ALLERGY
+    unit_price: "35.00"
+    mrp: "48.00"
+    ingredients: [{name: levocetirizine, strength: 5mg}]
+    aliases: [levocet, xyzal, levocetirizine 5]
+
+  - sku: FEX120-10
+    name: Fexofenadine 120mg
+    generic_name: Fexofenadine
+    strength: 120mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Fexofenadine hydrochloride 120mg
+    category: ALLERGY
+    unit_price: "145.00"
+    mrp: "195.00"
+    ingredients: [{name: fexofenadine, strength: 120mg}]
+    aliases: [allegra 120, allegra, fexofenadine 120]
+
+  - sku: MON10-10
+    name: Montelukast 10mg
+    generic_name: Montelukast
+    strength: 10mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Montelukast sodium 10mg
+    category: ALLERGY
+    unit_price: "110.00"
+    mrp: "150.00"
+    ingredients: [{name: montelukast, strength: 10mg}]
+    aliases: [montair 10, montek 10, montelukast 10]
+
+  - sku: CPM4-10
+    name: Chlorpheniramine 4mg
+    generic_name: Chlorpheniramine
+    strength: 4mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Chlorpheniramine maleate 4mg
+    category: ALLERGY
+    unit_price: "6.00"
+    mrp: "9.00"
+    ingredients: [{name: chlorpheniramine, strength: 4mg}]
+    aliases: [cpm 4, piriton, chlorpheniramine 4]
+
+  - sku: LOR10-10
+    name: Loratadine 10mg
+    generic_name: Loratadine
+    strength: 10mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Loratadine 10mg
+    category: ALLERGY
+    unit_price: "40.00"
+    mrp: "55.00"
+    ingredients: [{name: loratadine, strength: 10mg}]
+    aliases: [lorfast, loratadine 10]
+
+  # ===================================================================== GASTRO
+  - sku: PAN40-15
+    name: Pantoprazole 40mg
+    generic_name: Pantoprazole
+    strength: 40mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Pantoprazole sodium 40mg (gastro-resistant)
+    category: GASTRO
+    unit_price: "95.00"
+    mrp: "130.00"
+    ingredients: [{name: pantoprazole, strength: 40mg}]
+    aliases: [pan 40, pan, pantocid 40, pantop 40, pantoprazole 40]
+
+  - sku: OMZ20-20
+    name: Omeprazole 20mg
+    generic_name: Omeprazole
+    strength: 20mg
+    form: CAPSULE
+    pack_size: 20 capsules/strip
+    composition: Omeprazole 20mg
+    category: GASTRO
+    unit_price: "48.00"
+    mrp: "65.00"
+    ingredients: [{name: omeprazole, strength: 20mg}]
+    aliases: [omez 20, omez, omeprazole 20]
+
+  - sku: RAB20-15
+    name: Rabeprazole 20mg
+    generic_name: Rabeprazole
+    strength: 20mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Rabeprazole sodium 20mg
+    category: GASTRO
+    unit_price: "110.00"
+    mrp: "150.00"
+    ingredients: [{name: rabeprazole, strength: 20mg}]
+    aliases: [razo 20, rablet 20, rabeprazole 20]
+
+  - sku: PAND-15
+    name: Pantoprazole 40mg + Domperidone 30mg SR
+    generic_name: Pantoprazole + Domperidone
+    strength: 40mg + 30mg
+    form: CAPSULE
+    pack_size: 15 capsules/strip
+    composition: Pantoprazole 40mg + Domperidone 30mg (sustained release)
+    category: GASTRO
+    unit_price: "140.00"
+    mrp: "190.00"
+    ingredients: [{name: pantoprazole, strength: 40mg}, {name: domperidone, strength: 30mg}]
+    aliases: [pan d, pan-d, pantocid dsr, pantoprazole domperidone]
+
+  - sku: OND4-10
+    name: Ondansetron 4mg
+    generic_name: Ondansetron
+    strength: 4mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Ondansetron 4mg (mouth dissolving)
+    category: GASTRO
+    unit_price: "45.00"
+    mrp: "60.00"
+    ingredients: [{name: ondansetron, strength: 4mg}]
+    aliases: [emeset 4, emeset, ondem 4, ondansetron 4]
+
+  - sku: FAM20-10
+    name: Famotidine 20mg
+    generic_name: Famotidine
+    strength: 20mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Famotidine 20mg
+    category: GASTRO
+    unit_price: "15.00"
+    mrp: "22.00"
+    ingredients: [{name: famotidine, strength: 20mg}]
+    aliases: [famocid 20, famotidine 20]
+
+  - sku: ORS-21
+    name: Oral Rehydration Salts (WHO formula)
+    generic_name: Oral Rehydration Salts
+    strength: 21.8g/sachet
+    form: SACHET
+    pack_size: 21.8 g sachet
+    composition: Sodium chloride + Potassium chloride + Sodium citrate + Dextrose (WHO ORS)
+    category: GASTRO
+    unit_price: "18.00"
+    mrp: "22.00"
+    ingredients: [{name: oral rehydration salts, strength: 21.8g}]
+    aliases: [electral, electral powder, ors, ors sachet]
+
+  - sku: LOP2-10
+    name: Loperamide 2mg
+    generic_name: Loperamide
+    strength: 2mg
+    form: CAPSULE
+    pack_size: 10 capsules/strip
+    composition: Loperamide hydrochloride 2mg
+    category: GASTRO
+    unit_price: "18.00"
+    mrp: "25.00"
+    ingredients: [{name: loperamide, strength: 2mg}]
+    aliases: [lopamide, imodium, loperamide 2]
+
+  - sku: DOM10-10
+    name: Domperidone 10mg
+    generic_name: Domperidone
+    strength: 10mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Domperidone 10mg
+    category: GASTRO
+    unit_price: "28.00"
+    mrp: "38.00"
+    ingredients: [{name: domperidone, strength: 10mg}]
+    aliases: [domstal 10, domstal, domperidone 10]
+
+  # ===================================================================== DIABETES
+  - sku: MET500-20
+    name: Metformin 500mg
+    generic_name: Metformin
+    strength: 500mg
+    form: TABLET
+    pack_size: 20 tablets/strip
+    composition: Metformin hydrochloride 500mg
+    category: DIABETES
+    unit_price: "22.00"
+    mrp: "30.00"
+    ingredients: [{name: metformin, strength: 500mg}]
+    aliases: [glycomet 500, glyciphage 500, metformin 500]
+
+  - sku: GMP1-15
+    name: Glimepiride 1mg + Metformin 500mg SR
+    generic_name: Glimepiride + Metformin
+    strength: 1mg + 500mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Glimepiride 1mg + Metformin hydrochloride 500mg (sustained release)
+    category: DIABETES
+    unit_price: "95.00"
+    mrp: "130.00"
+    ingredients: [{name: glimepiride, strength: 1mg}, {name: metformin, strength: 500mg}]
+    aliases: [glycomet gp 1, glycomet-gp 1, gp 1, glimepiride metformin 1]
+
+  - sku: GLM2-15
+    name: Glimepiride 2mg
+    generic_name: Glimepiride
+    strength: 2mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Glimepiride 2mg
+    category: DIABETES
+    unit_price: "80.00"
+    mrp: "110.00"
+    ingredients: [{name: glimepiride, strength: 2mg}]
+    aliases: [amaryl 2, glimestar 2, glimepiride 2]
+
+  - sku: SIT100-15
+    name: Sitagliptin 100mg
+    generic_name: Sitagliptin
+    strength: 100mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Sitagliptin 100mg
+    category: DIABETES
+    unit_price: "160.00"
+    mrp: "220.00"
+    ingredients: [{name: sitagliptin, strength: 100mg}]
+    aliases: [januvia 100, istavel 100, sitagliptin 100]
+
+  - sku: VIL50-15
+    name: Vildagliptin 50mg
+    generic_name: Vildagliptin
+    strength: 50mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Vildagliptin 50mg
+    category: DIABETES
+    unit_price: "165.00"
+    mrp: "225.00"
+    ingredients: [{name: vildagliptin, strength: 50mg}]
+    aliases: [galvus 50, galvus, vildagliptin 50]
+
+  - sku: TEN20-15
+    name: Teneligliptin 20mg
+    generic_name: Teneligliptin
+    strength: 20mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Teneligliptin 20mg
+    category: DIABETES
+    unit_price: "85.00"
+    mrp: "120.00"
+    ingredients: [{name: teneligliptin, strength: 20mg}]
+    aliases: [teneli 20, teneligliptin 20]
+
+  - sku: INSG-3
+    name: Insulin Glargine 100 IU/ml
+    generic_name: Insulin Glargine
+    strength: 100 IU/ml
+    form: INJECTION
+    pack_size: 3 ml cartridge
+    composition: Insulin glargine 100 IU per ml
+    category: DIABETES
+    unit_price: "520.00"
+    mrp: "700.00"
+    ingredients: [{name: insulin glargine, strength: 100 IU/ml}]
+    aliases: [lantus, basalog, insulin glargine, glargine]
+
+  # ===================================================================== CARDIAC
+  - sku: AML5-15
+    name: Amlodipine 5mg
+    generic_name: Amlodipine
+    strength: 5mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Amlodipine besylate 5mg
+    category: CARDIAC
+    unit_price: "28.00"
+    mrp: "38.00"
+    ingredients: [{name: amlodipine, strength: 5mg}]
+    aliases: [amlong 5, stamlo 5, amlokind 5, amlodipine 5]
+
+  - sku: TEL40-15
+    name: Telmisartan 40mg
+    generic_name: Telmisartan
+    strength: 40mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Telmisartan 40mg
+    category: CARDIAC
+    unit_price: "75.00"
+    mrp: "100.00"
+    ingredients: [{name: telmisartan, strength: 40mg}]
+    aliases: [telma 40, telma, telmikind 40, telmisartan 40]
+
+  - sku: TELAM-15
+    name: Telmisartan 40mg + Amlodipine 5mg
+    generic_name: Telmisartan + Amlodipine
+    strength: 40mg + 5mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Telmisartan 40mg + Amlodipine 5mg
+    category: CARDIAC
+    unit_price: "120.00"
+    mrp: "165.00"
+    ingredients: [{name: telmisartan, strength: 40mg}, {name: amlodipine, strength: 5mg}]
+    aliases: [telma am, telma-am, telmisartan amlodipine]
+
+  - sku: ATV10-15
+    name: Atorvastatin 10mg
+    generic_name: Atorvastatin
+    strength: 10mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Atorvastatin calcium 10mg
+    category: CARDIAC
+    unit_price: "65.00"
+    mrp: "90.00"
+    ingredients: [{name: atorvastatin, strength: 10mg}]
+    aliases: [atorva 10, lipvas 10, storvas 10, atorvastatin 10]
+
+  - sku: RSV10-15
+    name: Rosuvastatin 10mg
+    generic_name: Rosuvastatin
+    strength: 10mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Rosuvastatin calcium 10mg
+    category: CARDIAC
+    unit_price: "150.00"
+    mrp: "205.00"
+    ingredients: [{name: rosuvastatin, strength: 10mg}]
+    aliases: [rosuvas 10, rozavel 10, rosuvastatin 10]
+
+  - sku: CLP75-15
+    name: Clopidogrel 75mg
+    generic_name: Clopidogrel
+    strength: 75mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Clopidogrel 75mg
+    category: CARDIAC
+    unit_price: "75.00"
+    mrp: "105.00"
+    ingredients: [{name: clopidogrel, strength: 75mg}]
+    aliases: [clopilet 75, clopitab 75, plavix, clopidogrel 75]
+
+  - sku: ASP75-14
+    name: Aspirin 75mg
+    generic_name: Aspirin
+    strength: 75mg
+    form: TABLET
+    pack_size: 14 tablets/strip
+    composition: Aspirin 75mg (gastro-resistant)
+    category: CARDIAC
+    unit_price: "4.00"
+    mrp: "6.00"
+    ingredients: [{name: aspirin, strength: 75mg}]
+    aliases: [ecosprin 75, ecosprin, aspirin 75]
+
+  - sku: MTP50-15
+    name: Metoprolol Succinate 50mg ER
+    generic_name: Metoprolol Succinate
+    strength: 50mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Metoprolol succinate 50mg (extended release)
+    category: CARDIAC
+    unit_price: "80.00"
+    mrp: "110.00"
+    ingredients: [{name: metoprolol succinate, strength: 50mg}]
+    aliases: [met xl 50, metolar xr 50, metoprolol 50]
+
+  - sku: LOS50-15
+    name: Losartan 50mg
+    generic_name: Losartan
+    strength: 50mg
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Losartan potassium 50mg
+    category: CARDIAC
+    unit_price: "42.00"
+    mrp: "58.00"
+    ingredients: [{name: losartan, strength: 50mg}]
+    aliases: [losar 50, repace 50, losartan 50]
+
+  # ===================================================================== VITAMINS
+  - sku: SHC500-15
+    name: Calcium 500mg + Vitamin D3 250 IU
+    generic_name: Calcium Carbonate + Cholecalciferol
+    strength: 500mg + 250 IU
+    form: TABLET
+    pack_size: 15 tablets/strip
+    composition: Calcium carbonate 1250mg (500mg elemental calcium) + Vitamin D3 250 IU
+    category: VITAMINS
+    unit_price: "85.00"
+    mrp: "120.00"
+    ingredients: [{name: calcium carbonate, strength: 1250mg}, {name: cholecalciferol, strength: 250 IU}]
+    aliases: [shelcal 500, shelcal, calcium d3, calcium vitamin d3]
+
+  - sku: BCX-20
+    name: Vitamin B-Complex Capsules
+    generic_name: Vitamin B-Complex
+    strength: null
+    form: CAPSULE
+    pack_size: 20 capsules/strip
+    composition: Vitamin B-complex with vitamin C
+    category: VITAMINS
+    unit_price: "35.00"
+    mrp: "48.00"
+    ingredients: [{name: vitamin b complex, strength: multi}]
+    aliases: [becosules, becosules capsule, b complex capsule]
+
+  - sku: VD60K-4
+    name: Cholecalciferol 60000 IU
+    generic_name: Cholecalciferol
+    strength: 60000 IU
+    form: CAPSULE
+    pack_size: 4 capsules/strip
+    composition: Cholecalciferol (Vitamin D3) 60000 IU
+    category: VITAMINS
+    unit_price: "95.00"
+    mrp: "130.00"
+    ingredients: [{name: cholecalciferol, strength: 60000 IU}]
+    aliases: [uprise d3 60k, d rise 60k, vitamin d3 60k, d3 60000, 60k capsule]
+
+  - sku: MCB1500-10
+    name: Methylcobalamin 1500mcg
+    generic_name: Methylcobalamin
+    strength: 1500mcg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Methylcobalamin 1500mcg
+    category: VITAMINS
+    unit_price: "95.00"
+    mrp: "135.00"
+    ingredients: [{name: methylcobalamin, strength: 1500mcg}]
+    aliases: [methylcobalamin 1500, mecobalamin 1500, b12 1500]
+
+  - sku: FOL5-30
+    name: Folic Acid 5mg
+    generic_name: Folic Acid
+    strength: 5mg
+    form: TABLET
+    pack_size: 30 tablets/strip
+    composition: Folic acid 5mg
+    category: VITAMINS
+    unit_price: "18.00"
+    mrp: "25.00"
+    ingredients: [{name: folic acid, strength: 5mg}]
+    aliases: [folvite 5, folvite, folic acid 5]
+
+  - sku: FEA-10
+    name: Ferrous Ascorbate 100mg + Folic Acid 1.5mg
+    generic_name: Ferrous Ascorbate + Folic Acid
+    strength: 100mg + 1.5mg
+    form: TABLET
+    pack_size: 10 tablets/strip
+    composition: Ferrous ascorbate (100mg elemental iron) + Folic acid 1.5mg
+    category: VITAMINS
+    unit_price: "115.00"
+    mrp: "160.00"
+    ingredients: [{name: ferrous ascorbate, strength: 100mg}, {name: folic acid, strength: 1.5mg}]
+    aliases: [orofer xt, orofer, iron folic acid]

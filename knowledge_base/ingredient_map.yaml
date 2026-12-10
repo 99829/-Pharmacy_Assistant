@@ -1,0 +1,82 @@
+# Active ingredients used in backend/data/catalogue.yaml
+#
+#   name        Indian generic name (what catalogue.yaml uses). Lowercase.
+#   label_name  Core name used on US FDA labels, used to search openFDA in Phase 5.
+#               Salt forms are left out on purpose ("amlodipine", not "amlodipine besylate");
+#               the ingestion step searches by this core name.
+#               null = no US prescribing label expected (not approved in the US, or sold
+#               only as a supplement) -> the RAG uses your manual notes, or says "not available".
+#   synonyms    Other spellings/short forms people type.
+
+ingredients:
+  # --- Fever / pain ---
+  - {name: paracetamol, label_name: acetaminophen, synonyms: [pcm, acetaminophen]}
+  - {name: ibuprofen, label_name: ibuprofen, synonyms: []}
+  - {name: diclofenac, label_name: diclofenac, synonyms: []}
+  - {name: aceclofenac, label_name: null, synonyms: []}
+  - {name: mefenamic acid, label_name: mefenamic acid, synonyms: [mefenamic]}
+  - {name: dicyclomine, label_name: dicyclomine, synonyms: [dicycloverine]}
+  - {name: nimesulide, label_name: null, synonyms: []}
+
+  # --- Antibiotics ---
+  - {name: azithromycin, label_name: azithromycin, synonyms: [azithro]}
+  - {name: amoxicillin, label_name: amoxicillin, synonyms: [amoxycillin, amoxy]}
+  - {name: clavulanic acid, label_name: clavulanate, synonyms: [clavulanate, clav]}
+  - {name: cefixime, label_name: cefixime, synonyms: []}
+  - {name: ciprofloxacin, label_name: ciprofloxacin, synonyms: [cipro]}
+  - {name: ofloxacin, label_name: ofloxacin, synonyms: []}
+  - {name: doxycycline, label_name: doxycycline, synonyms: [doxy]}
+  - {name: metronidazole, label_name: metronidazole, synonyms: []}
+  - {name: cefuroxime, label_name: cefuroxime, synonyms: []}
+
+  # --- Cough / cold / respiratory ---
+  - {name: montelukast, label_name: montelukast, synonyms: []}
+  - {name: levocetirizine, label_name: levocetirizine, synonyms: [levocet]}
+  - {name: ambroxol, label_name: null, synonyms: []}
+  - {name: levosalbutamol, label_name: levalbuterol, synonyms: [levalbuterol]}
+  - {name: guaifenesin, label_name: guaifenesin, synonyms: [guaiphenesin]}
+  - {name: phenylephrine, label_name: phenylephrine, synonyms: []}
+  - {name: chlorpheniramine, label_name: chlorpheniramine, synonyms: [chlorphenamine, cpm]}
+  - {name: xylometazoline, label_name: null, synonyms: []}
+  - {name: salbutamol, label_name: albuterol, synonyms: [albuterol]}
+
+  # --- Allergy ---
+  - {name: cetirizine, label_name: cetirizine, synonyms: []}
+  - {name: fexofenadine, label_name: fexofenadine, synonyms: []}
+  - {name: loratadine, label_name: loratadine, synonyms: []}
+
+  # --- Gastro ---
+  - {name: pantoprazole, label_name: pantoprazole, synonyms: []}
+  - {name: omeprazole, label_name: omeprazole, synonyms: []}
+  - {name: rabeprazole, label_name: rabeprazole, synonyms: []}
+  - {name: domperidone, label_name: null, synonyms: []}
+  - {name: ondansetron, label_name: ondansetron, synonyms: []}
+  - {name: famotidine, label_name: famotidine, synonyms: []}
+  - {name: oral rehydration salts, label_name: null, synonyms: [ors]}
+  - {name: loperamide, label_name: loperamide, synonyms: []}
+
+  # --- Diabetes ---
+  - {name: metformin, label_name: metformin, synonyms: []}
+  - {name: glimepiride, label_name: glimepiride, synonyms: []}
+  - {name: sitagliptin, label_name: sitagliptin, synonyms: []}
+  - {name: vildagliptin, label_name: null, synonyms: []}
+  - {name: teneligliptin, label_name: null, synonyms: [teneli]}
+  - {name: insulin glargine, label_name: insulin glargine, synonyms: [glargine]}
+
+  # --- Cardiac ---
+  - {name: amlodipine, label_name: amlodipine, synonyms: []}
+  - {name: telmisartan, label_name: telmisartan, synonyms: []}
+  - {name: atorvastatin, label_name: atorvastatin, synonyms: []}
+  - {name: rosuvastatin, label_name: rosuvastatin, synonyms: []}
+  - {name: clopidogrel, label_name: clopidogrel, synonyms: []}
+  - {name: aspirin, label_name: aspirin, synonyms: [acetylsalicylic acid]}
+  - {name: metoprolol succinate, label_name: metoprolol succinate, synonyms: [metoprolol]}
+  - {name: losartan, label_name: losartan, synonyms: []}
+
+  # --- Vitamins / minerals ---
+  - {name: calcium carbonate, label_name: null, synonyms: [calcium]}
+  - {name: cholecalciferol, label_name: null, synonyms: [vitamin d3, vit d3, d3]}
+  - {name: vitamin b complex, label_name: null, synonyms: [b complex]}
+  - {name: methylcobalamin, label_name: null, synonyms: [mecobalamin, vitamin b12, b12]}
+  - {name: folic acid, label_name: folic acid, synonyms: [folate]}
+  - {name: ferrous ascorbate, label_name: null, synonyms: [iron]}
