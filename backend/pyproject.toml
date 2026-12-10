@@ -1,0 +1,6 @@
+# Tool configuration only. Dependencies are pinned in requirements.txt.
+# (This file also stops tools from picking up C:\Users\harsh\pyproject.toml.)
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
