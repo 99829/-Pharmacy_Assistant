@@ -29,7 +29,11 @@ uv pip install -r requirements.txt
 # 4. Config: copy the example and fill in your keys
 cp .env.example .env
 
-# 5. Run
+# 5. Create tables and demo data
+alembic upgrade head
+python -m scripts.seed            # add --reset to wipe and re-seed
+
+# 6. Run
 uvicorn app.main:app --reload      # http://localhost:8000/docs
 pytest                             # run tests
 ```
