@@ -4,3 +4,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = [
+    # Library-internal notice from fastapi/starlette's TestClient, not from our code.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]

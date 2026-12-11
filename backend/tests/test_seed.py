@@ -17,15 +17,17 @@ from scripts.seed import DEMO_ADMINS, PROTECTED_SKUS, reset_database, seed_maste
 TODAY = date(2026, 12, 10)
 
 
-def new_db(tmp_path, name="seed.sqlite") -> Session:
+def new_db(tmp_path, name: str) -> Session:
     engine = build_engine(f"sqlite:///{(tmp_path / name).as_posix()}")
     Base.metadata.create_all(engine)
     return Session(engine)
 
 
-@pytest.fixture
-def seeded(tmp_path):
-    db = new_db(tmp_path)
+@pytest.fixture(scope="module")
+def seeded(tmp_path_factory):
+    """Seeded ONCE for this file and shared by the read-only tests below (seeding is
+    slow-ish because of password hashing). Tests that modify data use their own `db`."""
+    db = new_db(tmp_path_factory.mktemp("seed"), "seed.sqlite")
     report = seed_master_data(db, seed=42, pharmacy_count=40, today=TODAY)
     yield db, report
     db.close()
@@ -119,8 +121,8 @@ def test_same_seed_gives_same_data(tmp_path):
     assert names[0] == names[1]
 
 
-def test_reset_then_reseed_does_not_duplicate(seeded):
-    db, _ = seeded
+def test_reset_then_reseed_does_not_duplicate(db):
+    seed_master_data(db, seed=42, pharmacy_count=40, today=TODAY)
     reset_database(db)
     assert count(db, m.Medicine) == 0
     seed_master_data(db, seed=42, pharmacy_count=40, today=TODAY)

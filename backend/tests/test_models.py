@@ -1,16 +1,13 @@
-"""Check that the tables and their rules work, on a fresh temporary SQLite database."""
+"""Check that the tables and their rules work, on a fresh empty database (`db` fixture)."""
 
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError, StatementError
-from sqlalchemy.orm import Session
 
 from app.db import models as m
-from app.db.base import Base
 from app.db.enums import Category, MedicineForm, OrderStatus, Tier, Zone
-from app.db.session import build_engine
 
 EXPECTED_TABLES = {
     "settings",
@@ -27,15 +24,6 @@ EXPECTED_TABLES = {
     "messages",
     "audit_log",
 }
-
-
-@pytest.fixture
-def db(tmp_path):
-    engine = build_engine(f"sqlite:///{(tmp_path / 'models.sqlite').as_posix()}")
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
-    engine.dispose()
 
 
 def make_pharmacy(**overrides) -> m.Pharmacy:

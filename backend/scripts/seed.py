@@ -100,6 +100,9 @@ def reset_database(db: Session) -> None:
     for table in reversed(Base.metadata.sorted_tables):
         db.execute(table.delete())
     db.commit()
+    # The rows are gone from the database, but the session may still remember the old
+    # Python objects. Forget them, or re-seeding reuses their ids and SQLAlchemy warns.
+    db.expunge_all()
 
 
 # ---------------------------------------------------------------------------
