@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.db.enums import ActorType, StockMovementReason
 from app.db.models import Medicine, StockMovement
-from app.errors import ConflictError, NotFoundError, ValidationFailedError
+from app.errors import InsufficientStockError, NotFoundError, ValidationFailedError
 from app.services.audit import log_event
 from app.services.settings_service import get_typed
 
@@ -111,7 +111,7 @@ def move_stock(
     medicine = db.get(Medicine, medicine_id)
     db.refresh(medicine, ["stock"])
     if result.rowcount == 0:
-        raise ConflictError(
+        raise InsufficientStockError(
             f"Not enough stock for {medicine.name}: have {medicine.stock}, need {-change}",
             medicine_id=medicine_id, available=medicine.stock, requested=-change,
         )

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.enums import ActorType, Channel, OrderStatus, StockMovementReason
 from app.db.models import Medicine, Order, OrderItem, Pharmacy, utcnow
-from app.errors import ConflictError, NotFoundError, ValidationFailedError
+from app.errors import ConflictError, InvalidTransitionError, NotFoundError, ValidationFailedError
 from app.services.audit import log_event
 from app.services.inventory import move_stock
 from app.services.pricing import line_for, load_pricing_rules, price_order
@@ -138,7 +138,7 @@ def change_status(
         raise NotFoundError("Order not found", order_id=order_id)
     old = order.status
     if new_status not in ALLOWED_TRANSITIONS[old]:
-        raise ConflictError(f"Order {order.order_number} can't go from {old} to {new_status}",
+        raise InvalidTransitionError(f"Order {order.order_number} can't go from {old} to {new_status}",
                             order_id=order_id, current=old, requested=new_status)
     if new_status == S.CANCELLED and not (reason and reason.strip()):
         raise ValidationFailedError("A cancel reason is required")
