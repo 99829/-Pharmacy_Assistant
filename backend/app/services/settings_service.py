@@ -57,7 +57,7 @@ class _TierDiscounts(_Strict):
     def all_tiers_present(cls, value: dict[Tier, Decimal]) -> dict[Tier, Decimal]:
         missing = set(Tier) - set(value)
         if missing:
-            raise ValueError(f"missing tiers: {sorted(missing)}")
+            raise ValueError(f"missing tiers: {', '.join(sorted(t.value for t in missing))}")
         return value
 
 
