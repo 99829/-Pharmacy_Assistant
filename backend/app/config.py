@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent  # .../backend
@@ -66,6 +66,14 @@ class Settings(BaseSettings):
     def empty_to_none(cls, value: object) -> object:
         """Treat `GROQ_API_KEY=` (empty) as 'not set'."""
         return None if value == "" else value
+
+    @model_validator(mode="after")
+    def production_needs_real_secrets(self) -> "Settings":
+        """A public deploy with the default key would let anyone forge admin tokens."""
+        key = self.secret_key.get_secret_value()
+        if self.app_env == "production" and (len(key) < 32 or "change-me" in key or key.startswith("dev-only")):
+            raise ValueError("Set SECRET_KEY to a long random value in production")
+        return self
 
 
 @lru_cache
