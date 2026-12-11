@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@layer components {
+  .btn-primary, .btn-ghost, .btn-danger {
+    @apply inline-flex cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply bg-emerald-600 text-white hover:bg-emerald-700; }
+  .btn-ghost { @apply border border-slate-300 bg-white hover:bg-slate-100; }
+  .btn-danger { @apply bg-rose-600 text-white hover:bg-rose-700; }
+  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500; }
+  .card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
+}

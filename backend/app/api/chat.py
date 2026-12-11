@@ -4,17 +4,21 @@ from __future__ import annotations
 
 import logging
 import secrets
+import time
+import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.agent import replies
 from app.agent.graph import run_agent
 from app.agent.memory import load_conversation
 from app.api.deps import DbSession, get_session_factory
-from app.channels.simulator import SimulatorAdapter, manager
+from app.auth import CurrentUser
+from app.channels.simulator import SimulatorAdapter, make_payload, manager
 from app.config import get_settings
 from app.db.enums import MessageDirection
 from app.db.models import Conversation, Message, Pharmacy
@@ -73,7 +77,23 @@ async def simulator_webhook(
     expected = get_settings().simulator_webhook_secret.get_secret_value()
     if not x_simulator_secret or not secrets.compare_digest(x_simulator_secret, expected):
         raise Unauthorized("Bad or missing X-Simulator-Secret header")
+    return _accept(payload, background, db, session_factory)
 
+
+class SendIn(BaseModel):
+    phone: str
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@router.post("/api/simulator/send")
+async def simulator_send(body: SendIn, background: BackgroundTasks, db: DbSession,
+                         session_factory: Annotated[Any, Depends(get_session_factory)], _: CurrentUser):
+    """Used by the React simulator (logged-in staff), so the webhook secret never reaches the browser."""
+    payload = make_payload(normalize_phone(body.phone), body.text, f"sim-{uuid.uuid4().hex[:16]}", int(time.time()))
+    return _accept(payload, background, db, session_factory)
+
+
+def _accept(payload: dict[str, Any], background: BackgroundTasks, db, session_factory) -> dict[str, Any]:
     accepted = duplicates = unknown = 0
     for msg in adapter.parse(payload):
         if db.scalar(select(Message.id).where(Message.external_id == msg.external_id)):

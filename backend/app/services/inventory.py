@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.enums import ActorType, StockMovementReason
 from app.db.models import Medicine, StockMovement
 from app.errors import InsufficientStockError, NotFoundError, ValidationFailedError
+from app.events import emit
 from app.services.audit import log_event
 from app.services.settings_service import get_typed
 
@@ -122,6 +123,9 @@ def move_stock(
     )
     db.add(movement)
     db.flush()
+    if change < 0 and medicine.stock <= medicine.reorder_level:
+        emit(db, "stock.low", medicine_id=medicine.id, name=medicine.name, stock=medicine.stock,
+             reorder_level=medicine.reorder_level)
     return movement
 
 

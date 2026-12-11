@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.db.enums import ActorType, Channel, OrderStatus, StockMovementReason
 from app.db.models import Medicine, Order, OrderItem, Pharmacy, utcnow
 from app.errors import ConflictError, InvalidTransitionError, NotFoundError, ValidationFailedError
+from app.events import emit
 from app.services.audit import log_event
 from app.services.inventory import move_stock
 from app.services.pricing import line_for, load_pricing_rules, price_order
@@ -127,6 +128,12 @@ def place_order(
             details={"order_number": order.order_number, "total": order.total_amount,
                      "hold_reason": order.hold_reason},
         )
+    summary = {"order_id": order.id, "order_number": order.order_number, "status": order.status,
+               "pharmacy_id": pharmacy.id, "pharmacy_name": pharmacy.name,
+               "total": str(order.total_amount), "channel": channel}
+    emit(db, "order.created", **summary)
+    if status == S.ON_HOLD:
+        emit(db, "order.flagged", **summary, hold_reason=order.hold_reason)
     return order
 
 
@@ -166,6 +173,9 @@ def change_status(
             entity_type="order", entity_id=order.id,
             details={"from": old, "to": new_status, "reason": reason},
         )
+    emit(db, "order.status_changed", order_id=order.id, order_number=order.order_number,
+         pharmacy_id=order.pharmacy_id, pharmacy_name=order.pharmacy.name, actor_type=actor_type,
+         total=str(order.total_amount), reason=reason, **{"from": old, "to": new_status})
     return order
 
 

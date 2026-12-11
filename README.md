@@ -37,3 +37,11 @@ python -m scripts.seed            # add --reset to wipe and re-seed
 uvicorn app.main:app --reload      # http://localhost:8000/docs
 pytest                             # run tests
 ```
+
+Frontend (second terminal):
+
+```bash
+cd frontend
+npm install
+npm run dev                        # http://localhost:5173  (login: admin@demo.com / Admin@12345)
+```
