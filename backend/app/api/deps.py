@@ -5,10 +5,15 @@ from fastapi import Depends, Query
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db
+from app.db.session import SessionLocal, get_db
 from app.schemas.common import ErrorResponse, Page, PageParams
 
 T = TypeVar("T")
+
+
+def get_session_factory():
+    """Sessions for background work (after the request's own session is closed)."""
+    return SessionLocal
 
 
 def get_today() -> date:

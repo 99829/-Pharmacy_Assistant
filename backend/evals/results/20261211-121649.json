@@ -1,0 +1,719 @@
+{
+  "summary": {
+    "model": "openai/gpt-oss-20b",
+    "cases": 30,
+    "intent_accuracy": 1.0,
+    "item_precision": 1.0,
+    "item_recall": 1.0,
+    "latency_ms_median": 8517.0,
+    "latency_ms_p90": 11241
+  },
+  "rows": [
+    {
+      "text": "need 50 dolo 650",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "dolo 650",
+          50
+        ]
+      ],
+      "got_items": [
+        [
+          "dolo 650",
+          50
+        ]
+      ],
+      "ms": 21370,
+      "usage": {
+        "input_tokens": 1245,
+        "output_tokens": 107,
+        "attempts": 1,
+        "llm_ms": 21370
+      }
+    },
+    {
+      "text": "dolo 650 ke 10 strip aur azee 500 ke 5 bhejo",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "azee 500",
+          5
+        ],
+        [
+          "dolo 650",
+          10
+        ]
+      ],
+      "got_items": [
+        [
+          "azee 500",
+          5
+        ],
+        [
+          "dolo 650",
+          10
+        ]
+      ],
+      "ms": 1325,
+      "usage": {
+        "input_tokens": 1257,
+        "output_tokens": 206,
+        "attempts": 1,
+        "llm_ms": 1325
+      }
+    },
+    {
+      "text": "20 strip pcm bhejo",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "pcm",
+          20
+        ]
+      ],
+      "got_items": [
+        [
+          "pcm",
+          20
+        ]
+      ],
+      "ms": 727,
+      "usage": {
+        "input_tokens": 1244,
+        "output_tokens": 131,
+        "attempts": 1,
+        "llm_ms": 727
+      }
+    },
+    {
+      "text": "pan 40 - 30, montair lc 10, shelcal 500 5 box",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "montair lc",
+          10
+        ],
+        [
+          "pan 40",
+          30
+        ],
+        [
+          "shelcal 500",
+          5
+        ]
+      ],
+      "got_items": [
+        [
+          "montair lc",
+          10
+        ],
+        [
+          "pan 40",
+          30
+        ],
+        [
+          "shelcal 500",
+          5
+        ]
+      ],
+      "ms": 799,
+      "usage": {
+        "input_tokens": 1259,
+        "output_tokens": 254,
+        "attempts": 1,
+        "llm_ms": 799
+      }
+    },
+    {
+      "text": "send 100 crocin advance and 25 allegra 120",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "allegra 120",
+          25
+        ],
+        [
+          "crocin advance",
+          100
+        ]
+      ],
+      "got_items": [
+        [
+          "allegra 120",
+          25
+        ],
+        [
+          "crocin advance",
+          100
+        ]
+      ],
+      "ms": 1072,
+      "usage": {
+        "input_tokens": 1252,
+        "output_tokens": 166,
+        "attempts": 1,
+        "llm_ms": 1072
+      }
+    },
+    {
+      "text": "glycomet 500 pachas strip chahiye",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "glycomet 500",
+          50
+        ]
+      ],
+      "got_items": [
+        [
+          "glycomet 500",
+          50
+        ]
+      ],
+      "ms": 1025,
+      "usage": {
+        "input_tokens": 1250,
+        "output_tokens": 174,
+        "attempts": 1,
+        "llm_ms": 1025
+      }
+    },
+    {
+      "text": "Bhaiya 2 box augmentin 625 aur 1 box zifi 200",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "augmentin 625",
+          2
+        ],
+        [
+          "zifi 200",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "augmentin 625",
+          2
+        ],
+        [
+          "zifi 200",
+          1
+        ]
+      ],
+      "ms": 825,
+      "usage": {
+        "input_tokens": 1257,
+        "output_tokens": 179,
+        "attempts": 1,
+        "llm_ms": 825
+      }
+    },
+    {
+      "text": "order: telma 40 x 15, ecosprin 75 x 20",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "ecosprin 75",
+          20
+        ],
+        [
+          "telma 40",
+          15
+        ]
+      ],
+      "got_items": [
+        [
+          "ecosprin 75",
+          20
+        ],
+        [
+          "telma 40",
+          15
+        ]
+      ],
+      "ms": 1017,
+      "usage": {
+        "input_tokens": 1256,
+        "output_tokens": 216,
+        "attempts": 1,
+        "llm_ms": 1017
+      }
+    },
+    {
+      "text": "benadryl syrup do bottle",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "benadryl syrup",
+          2
+        ]
+      ],
+      "got_items": [
+        [
+          "benadryl syrup",
+          2
+        ]
+      ],
+      "ms": 7990,
+      "usage": {
+        "input_tokens": 1245,
+        "output_tokens": 154,
+        "attempts": 1,
+        "llm_ms": 7990
+      }
+    },
+    {
+      "text": "need otrivin 10 and cetzine 30",
+      "expected": "NEW_ORDER",
+      "got": "NEW_ORDER",
+      "ok": true,
+      "expected_items": [
+        [
+          "cetzine",
+          30
+        ],
+        [
+          "otrivin",
+          10
+        ]
+      ],
+      "got_items": [
+        [
+          "cetzine",
+          30
+        ],
+        [
+          "otrivin",
+          10
+        ]
+      ],
+      "ms": 11241,
+      "usage": {
+        "input_tokens": 1250,
+        "output_tokens": 324,
+        "attempts": 1,
+        "llm_ms": 11241
+      }
+    },
+    {
+      "text": "make azee 30",
+      "expected": "MODIFY_DRAFT",
+      "got": "MODIFY_DRAFT",
+      "ok": true,
+      "expected_items": [
+        [
+          "azee",
+          30
+        ]
+      ],
+      "got_items": [
+        [
+          "azee",
+          30
+        ]
+      ],
+      "ms": 11456,
+      "usage": {
+        "input_tokens": 1247,
+        "output_tokens": 108,
+        "attempts": 1,
+        "llm_ms": 11456
+      }
+    },
+    {
+      "text": "add 10 pan 40",
+      "expected": "MODIFY_DRAFT",
+      "got": "MODIFY_DRAFT",
+      "ok": true,
+      "expected_items": [
+        [
+          "pan 40",
+          10
+        ]
+      ],
+      "got_items": [
+        [
+          "pan 40",
+          10
+        ]
+      ],
+      "ms": 9327,
+      "usage": {
+        "input_tokens": 1248,
+        "output_tokens": 121,
+        "attempts": 1,
+        "llm_ms": 9327
+      }
+    },
+    {
+      "text": "remove cetirizine",
+      "expected": "MODIFY_DRAFT",
+      "got": "MODIFY_DRAFT",
+      "ok": true,
+      "expected_items": [
+        [
+          "cetirizine",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "cetirizine",
+          1
+        ]
+      ],
+      "ms": 3840,
+      "usage": {
+        "input_tokens": 1247,
+        "output_tokens": 103,
+        "attempts": 1,
+        "llm_ms": 3840
+      }
+    },
+    {
+      "text": "dolo ko 40 kar do",
+      "expected": "MODIFY_DRAFT",
+      "got": "MODIFY_DRAFT",
+      "ok": true,
+      "expected_items": [
+        [
+          "dolo",
+          40
+        ]
+      ],
+      "got_items": [
+        [
+          "dolo",
+          40
+        ]
+      ],
+      "ms": 9249,
+      "usage": {
+        "input_tokens": 1249,
+        "output_tokens": 203,
+        "attempts": 1,
+        "llm_ms": 9249
+      }
+    },
+    {
+      "text": "haan bhej do",
+      "expected": "CONFIRM",
+      "got": "CONFIRM",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 3848,
+      "usage": {
+        "input_tokens": 1246,
+        "output_tokens": 225,
+        "attempts": 1,
+        "llm_ms": 3847
+      }
+    },
+    {
+      "text": "ok place the order",
+      "expected": "CONFIRM",
+      "got": "CONFIRM",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 2744,
+      "usage": {
+        "input_tokens": 1246,
+        "output_tokens": 110,
+        "attempts": 1,
+        "llm_ms": 2744
+      }
+    },
+    {
+      "text": "cancel order 125",
+      "expected": "CANCEL",
+      "got": "CANCEL",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 1649,
+      "usage": {
+        "input_tokens": 1243,
+        "output_tokens": 84,
+        "attempts": 1,
+        "llm_ms": 1649
+      }
+    },
+    {
+      "text": "rehne do, mat bhejo",
+      "expected": "CANCEL",
+      "got": "CANCEL",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 10713,
+      "usage": {
+        "input_tokens": 1249,
+        "output_tokens": 142,
+        "attempts": 1,
+        "llm_ms": 10713
+      }
+    },
+    {
+      "text": "mera order kab aayega",
+      "expected": "ORDER_STATUS",
+      "got": "ORDER_STATUS",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 9780,
+      "usage": {
+        "input_tokens": 1245,
+        "output_tokens": 75,
+        "attempts": 1,
+        "llm_ms": 9780
+      }
+    },
+    {
+      "text": "status of ORD-2026-00125",
+      "expected": "ORDER_STATUS",
+      "got": "ORDER_STATUS",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 10973,
+      "usage": {
+        "input_tokens": 1248,
+        "output_tokens": 111,
+        "attempts": 1,
+        "llm_ms": 10973
+      }
+    },
+    {
+      "text": "where is my last order?",
+      "expected": "ORDER_STATUS",
+      "got": "ORDER_STATUS",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 10680,
+      "usage": {
+        "input_tokens": 1245,
+        "output_tokens": 114,
+        "attempts": 1,
+        "llm_ms": 10680
+      }
+    },
+    {
+      "text": "azee hai kya?",
+      "expected": "STOCK_QUERY",
+      "got": "STOCK_QUERY",
+      "ok": true,
+      "expected_items": [
+        [
+          "azee",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "azee",
+          1
+        ]
+      ],
+      "ms": 9696,
+      "usage": {
+        "input_tokens": 1244,
+        "output_tokens": 184,
+        "attempts": 1,
+        "llm_ms": 9696
+      }
+    },
+    {
+      "text": "do you have pan 40 in stock",
+      "expected": "STOCK_QUERY",
+      "got": "STOCK_QUERY",
+      "ok": true,
+      "expected_items": [
+        [
+          "pan 40",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "pan 40",
+          1
+        ]
+      ],
+      "ms": 11127,
+      "usage": {
+        "input_tokens": 1247,
+        "output_tokens": 154,
+        "attempts": 1,
+        "llm_ms": 11127
+      }
+    },
+    {
+      "text": "dolo 650 rate?",
+      "expected": "PRICE_QUERY",
+      "got": "PRICE_QUERY",
+      "ok": true,
+      "expected_items": [
+        [
+          "dolo 650",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "dolo 650",
+          1
+        ]
+      ],
+      "ms": 10298,
+      "usage": {
+        "input_tokens": 1245,
+        "output_tokens": 152,
+        "attempts": 1,
+        "llm_ms": 10298
+      }
+    },
+    {
+      "text": "montair lc kitne ka hai",
+      "expected": "PRICE_QUERY",
+      "got": "PRICE_QUERY",
+      "ok": true,
+      "expected_items": [
+        [
+          "montair lc",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "montair lc",
+          1
+        ]
+      ],
+      "ms": 10048,
+      "usage": {
+        "input_tokens": 1246,
+        "output_tokens": 143,
+        "attempts": 1,
+        "llm_ms": 10048
+      }
+    },
+    {
+      "text": "azee side effects",
+      "expected": "MEDICINE_INFO",
+      "got": "MEDICINE_INFO",
+      "ok": true,
+      "expected_items": [
+        [
+          "azee",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "azee",
+          1
+        ]
+      ],
+      "ms": 11332,
+      "usage": {
+        "input_tokens": 1243,
+        "output_tokens": 147,
+        "attempts": 1,
+        "llm_ms": 11332
+      }
+    },
+    {
+      "text": "acidity ke liye kya hai",
+      "expected": "FIND_BY_USE",
+      "got": "FIND_BY_USE",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 9044,
+      "usage": {
+        "input_tokens": 1246,
+        "output_tokens": 87,
+        "attempts": 1,
+        "llm_ms": 9044
+      }
+    },
+    {
+      "text": "pan 40 nahi hai, alternative?",
+      "expected": "SUBSTITUTE",
+      "got": "SUBSTITUTE",
+      "ok": true,
+      "expected_items": [
+        [
+          "pan 40",
+          1
+        ]
+      ],
+      "got_items": [
+        [
+          "pan 40",
+          1
+        ]
+      ],
+      "ms": 2889,
+      "usage": {
+        "input_tokens": 1247,
+        "output_tokens": 158,
+        "attempts": 1,
+        "llm_ms": 2889
+      }
+    },
+    {
+      "text": "hello",
+      "expected": "GREETING_HELP",
+      "got": "GREETING_HELP",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 2688,
+      "usage": {
+        "input_tokens": 1240,
+        "output_tokens": 52,
+        "attempts": 1,
+        "llm_ms": 2688
+      }
+    },
+    {
+      "text": "what's the weather today",
+      "expected": "UNKNOWN",
+      "got": "UNKNOWN",
+      "ok": true,
+      "expected_items": [],
+      "got_items": [],
+      "ms": 2212,
+      "usage": {
+        "input_tokens": 1244,
+        "output_tokens": 74,
+        "attempts": 1,
+        "llm_ms": 2212
+      }
+    }
+  ]
+}

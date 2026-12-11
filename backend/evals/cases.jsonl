@@ -1,0 +1,30 @@
+{"text": "need 50 dolo 650", "intent": "NEW_ORDER", "items": [["dolo 650", 50]]}
+{"text": "dolo 650 ke 10 strip aur azee 500 ke 5 bhejo", "intent": "NEW_ORDER", "items": [["dolo 650", 10], ["azee 500", 5]]}
+{"text": "20 strip pcm bhejo", "intent": "NEW_ORDER", "items": [["pcm", 20]]}
+{"text": "pan 40 - 30, montair lc 10, shelcal 500 5 box", "intent": "NEW_ORDER", "items": [["pan 40", 30], ["montair lc", 10], ["shelcal 500", 5]]}
+{"text": "send 100 crocin advance and 25 allegra 120", "intent": "NEW_ORDER", "items": [["crocin advance", 100], ["allegra 120", 25]]}
+{"text": "glycomet 500 pachas strip chahiye", "intent": "NEW_ORDER", "items": [["glycomet 500", 50]]}
+{"text": "Bhaiya 2 box augmentin 625 aur 1 box zifi 200", "intent": "NEW_ORDER", "items": [["augmentin 625", 2], ["zifi 200", 1]]}
+{"text": "order: telma 40 x 15, ecosprin 75 x 20", "intent": "NEW_ORDER", "items": [["telma 40", 15], ["ecosprin 75", 20]]}
+{"text": "benadryl syrup do bottle", "intent": "NEW_ORDER", "items": [["benadryl syrup", 2]]}
+{"text": "need otrivin 10 and cetzine 30", "intent": "NEW_ORDER", "items": [["otrivin", 10], ["cetzine", 30]]}
+{"text": "make azee 30", "intent": "MODIFY_DRAFT", "items": [["azee", 30]], "state": "AWAITING_CONFIRMATION"}
+{"text": "add 10 pan 40", "intent": "MODIFY_DRAFT", "items": [["pan 40", 10]], "state": "AWAITING_CONFIRMATION"}
+{"text": "remove cetirizine", "intent": "MODIFY_DRAFT", "items": [["cetirizine", 1]], "state": "AWAITING_CONFIRMATION"}
+{"text": "dolo ko 40 kar do", "intent": "MODIFY_DRAFT", "items": [["dolo", 40]], "state": "AWAITING_CONFIRMATION"}
+{"text": "haan bhej do", "intent": "CONFIRM", "state": "AWAITING_CONFIRMATION"}
+{"text": "ok place the order", "intent": "CONFIRM", "state": "AWAITING_CONFIRMATION"}
+{"text": "cancel order 125", "intent": "CANCEL"}
+{"text": "rehne do, mat bhejo", "intent": "CANCEL", "state": "AWAITING_CONFIRMATION"}
+{"text": "mera order kab aayega", "intent": "ORDER_STATUS"}
+{"text": "status of ORD-2026-00125", "intent": "ORDER_STATUS"}
+{"text": "where is my last order?", "intent": "ORDER_STATUS"}
+{"text": "azee hai kya?", "intent": "STOCK_QUERY", "items": [["azee", 1]]}
+{"text": "do you have pan 40 in stock", "intent": "STOCK_QUERY", "items": [["pan 40", 1]]}
+{"text": "dolo 650 rate?", "intent": "PRICE_QUERY", "items": [["dolo 650", 1]]}
+{"text": "montair lc kitne ka hai", "intent": "PRICE_QUERY", "items": [["montair lc", 1]]}
+{"text": "azee side effects", "intent": "MEDICINE_INFO", "items": [["azee", 1]]}
+{"text": "acidity ke liye kya hai", "intent": "FIND_BY_USE"}
+{"text": "pan 40 nahi hai, alternative?", "intent": "SUBSTITUTE", "items": [["pan 40", 1]]}
+{"text": "hello", "intent": "GREETING_HELP"}
+{"text": "what's the weather today", "intent": "UNKNOWN"}
