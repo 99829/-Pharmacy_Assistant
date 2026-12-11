@@ -24,7 +24,7 @@ def send(client, text, mid, phone=STAR, headers=HEADERS):
 def test_message_in_reply_out_over_websocket(client):
     with client.websocket_connect(f"/ws/chat/{STAR}") as ws:
         r = send(client, "need 10 dolo 650 and 5 azee 500", "m1")
-        assert r.json() == {"status": "ok", "accepted": 1, "duplicates": 0, "unknown": 0}
+        assert r.json() == {"status": "ok", "accepted": 1, "duplicates": 0, "unknown": 0, "limited": 0}
         reply = ws.receive_json()
     assert "Your quote" in reply["text"] and reply["intent"] == "NEW_ORDER"
     assert [s["node"] for s in reply["trace"]["steps"]][:2] == ["load_context", "understand"]

@@ -96,10 +96,15 @@ def has_data(db: Session) -> bool:
     return (db.scalar(select(func.count()).select_from(m.Medicine)) or 0) > 0
 
 
-def reset_database(db: Session) -> None:
-    """Delete every row from every table (children before parents). Keeps the schema."""
+# The knowledge base takes ~15 min to rebuild and isn't demo data: resets keep it.
+KB_TABLES = frozenset({"kb_documents", "kb_chunks"})
+
+
+def reset_database(db: Session, keep: frozenset[str] = KB_TABLES) -> None:
+    """Delete every row from every table except `keep` (children before parents). Keeps the schema."""
     for table in reversed(Base.metadata.sorted_tables):
-        db.execute(table.delete())
+        if table.name not in keep:
+            db.execute(table.delete())
     db.commit()
     # The rows are gone from the database, but the session may still remember the old
     # Python objects. Forget them, or re-seeding reuses their ids and SQLAlchemy warns.
@@ -116,9 +121,11 @@ def seed_settings(db: Session) -> None:
 
 
 def seed_admins(db: Session) -> None:
+    existing = set(db.scalars(select(m.AdminUser.email)))  # a demo reset keeps logins
     db.add_all(
         m.AdminUser(email=email, name=name, role=role, password_hash=hash_password(password))
         for email, name, role, password in DEMO_ADMINS
+        if email not in existing
     )
 
 

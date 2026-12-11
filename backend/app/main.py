@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.api import admin_kb, admin_medicines, admin_orders, admin_pharmacies, auth_routes, chat
+from app.api import admin_demo, admin_kb, admin_medicines, admin_orders, admin_pharmacies, auth_routes, chat
 from app.api.deps import get_session_factory
 from app.auth import get_current_user
 from app.events import bus
@@ -55,7 +55,7 @@ def create_app() -> FastAPI:
 
     register_error_handlers(app)
     # Admin API needs a logged-in user; chat/simulator/auth routes are open.
-    for module in (admin_orders, admin_medicines, admin_pharmacies, admin_kb):
+    for module in (admin_orders, admin_medicines, admin_pharmacies, admin_kb, admin_demo):
         app.include_router(module.router, dependencies=[Depends(get_current_user)])
     for module in (auth_routes, chat):
         app.include_router(module.router)

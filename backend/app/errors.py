@@ -50,6 +50,11 @@ class InsufficientStockError(ConflictError):
     code = "INSUFFICIENT_STOCK"
 
 
+class RateLimitedError(AppError):
+    status_code = 429
+    code = "RATE_LIMITED"
+
+
 class InvalidTransitionError(ConflictError):
     code = "INVALID_TRANSITION"
 

@@ -11,10 +11,12 @@ from sqlalchemy import func, select
 from app.agent.graph import _lookup
 from app.agent.understanding import llm_understand
 from app.api.deps import ERROR_RESPONSES, DbSession
+from app.auth import CurrentUser
 from app.db.models import Ingredient, KbChunk, KbDocument
-from app.errors import NotFoundError
+from app.errors import NotFoundError, RateLimitedError
 from app.kb.answer import INFO_SECTIONS, build_query, format_answer, grounded_answer, ingredients_of, llm_generate, safety_reply
 from app.kb.search import MIN_SCORE, retrieve
+from app.ratelimit import ask_limiter
 
 router = APIRouter(prefix="/api/admin/kb", tags=["admin: knowledge base"], responses=ERROR_RESPONSES)
 
@@ -49,8 +51,10 @@ class AskIn(BaseModel):
 
 
 @router.post("/ask")
-def ask(body: AskIn, db: DbSession):
+def ask(body: AskIn, db: DbSession, user: CurrentUser):
     """Playground: shows every step (understanding → query → retrieved chunks with scores → answer)."""
+    if not ask_limiter.allow(f"user:{user.id}"):
+        raise RateLimitedError("Too many questions in a minute. Please wait a moment.")
     started = time.perf_counter()
     if (safe := safety_reply(body.question)) is not None:
         return {"answer": safe, "steps": {"safety": True}}

@@ -57,6 +57,42 @@ function Users() {
   )
 }
 
+
+function ResetDemo() {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const status = useQuery({
+    queryKey: ['demo-status'], queryFn: () => get('/api/admin/demo/status'),
+    refetchInterval: (q) => (q.state.data?.running ? 2000 : false),
+  })
+  const running = status.data?.running
+  const [wasRunning, setWasRunning] = useState(false)
+  if (wasRunning && !running && status.data) {
+    setWasRunning(false)
+    if (status.data.error) toast(`Reset failed: ${status.data.error}`, 'error')
+    else { toast('Demo data restored', 'success'); qc.invalidateQueries() }
+  }
+  const reset = useMutation({
+    mutationFn: () => post('/api/admin/demo/reset'),
+    onSuccess: () => { setWasRunning(true); qc.invalidateQueries({ queryKey: ['demo-status'] }) },
+    onError: (e) => toast(errorMessage(e), 'error'),
+  })
+  const start = () => {
+    if (window.confirm('Delete all orders, chats and changes, and load fresh demo data? (Logins and the knowledge base are kept.)')) reset.mutate()
+  }
+  return (
+    <div className="card mt-6 flex items-center justify-between gap-4 p-5">
+      <div>
+        <h2 className="font-semibold">Reset demo data</h2>
+        <p className="text-sm text-slate-500">Puts the demo back to a clean state with one month of orders. Takes about a minute.</p>
+      </div>
+      <button className="btn-primary shrink-0" disabled={running || reset.isPending} onClick={start}>
+        {running ? 'Resetting…' : '♻️ Reset demo'}
+      </button>
+    </div>
+  )
+}
+
 export default function Settings() {
   const { user } = useAuth()
   const isAdmin = user?.role === 'ADMIN'
@@ -92,6 +128,7 @@ export default function Settings() {
           ))}
         </SettingCard>
       </div>
+      {isAdmin && <ResetDemo />}
       {isAdmin && <Users />}
     </div>
   )

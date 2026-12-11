@@ -23,6 +23,7 @@ from app.config import get_settings
 from app.db.enums import MessageDirection
 from app.db.models import Conversation, Message, Pharmacy
 from app.errors import AppError, NotFoundError
+from app.ratelimit import chat_limiter
 from app.services.pharmacies import get_by_phone, normalize_phone
 
 log = logging.getLogger(__name__)
@@ -94,10 +95,15 @@ async def simulator_send(body: SendIn, background: BackgroundTasks, db: DbSessio
 
 
 def _accept(payload: dict[str, Any], background: BackgroundTasks, db, session_factory) -> dict[str, Any]:
-    accepted = duplicates = unknown = 0
+    accepted = duplicates = unknown = limited = 0
     for msg in adapter.parse(payload):
         if db.scalar(select(Message.id).where(Message.external_id == msg.external_id)):
             duplicates += 1  # WhatsApp retries webhooks: never answer twice
+            continue
+        if not chat_limiter.allow(normalize_phone(msg.phone)):
+            limited += 1  # protects the LLM budget on the public demo
+            background.add_task(adapter.send, normalize_phone(msg.phone),
+                                _out("You're sending messages very fast 🙂 Please wait a minute and try again."))
             continue
         pharmacy = get_by_phone(db, msg.phone)
         if pharmacy is None:
@@ -111,7 +117,7 @@ def _accept(payload: dict[str, Any], background: BackgroundTasks, db, session_fa
         db.commit()
         accepted += 1
         background.add_task(_process_and_push, session_factory, pharmacy.phone, pharmacy.id, incoming.id)
-    return {"status": "ok", "accepted": accepted, "duplicates": duplicates, "unknown": unknown}
+    return {"status": "ok", "accepted": accepted, "duplicates": duplicates, "unknown": unknown, "limited": limited}
 
 
 @router.websocket("/ws/chat/{phone}")

@@ -50,6 +50,9 @@ export default function Login() {
             </button>
           ))}
         </div>
+        <p className="mt-3 text-center text-xs text-slate-400">
+          Free-tier demo: the first sign-in can take up to a minute while the server wakes up.
+        </p>
       </div>
     </div>
   )

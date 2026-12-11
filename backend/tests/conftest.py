@@ -130,3 +130,12 @@ def client(seeded_engine) -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    """Rate limits are process-wide; give every test a clean slate."""
+    from app.ratelimit import ask_limiter, chat_limiter
+
+    chat_limiter.clear()
+    ask_limiter.clear()

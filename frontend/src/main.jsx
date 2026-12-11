@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthProvider, RequireAuth } from './auth'
 import { ToastProvider } from './components/ui'
+import { ErrorBoundary, NotFound } from './components/ErrorPages'
 import Layout from './Layout'
 import Customers from './pages/Customers'
 import KnowledgeBase from './pages/KnowledgeBase'
@@ -19,6 +20,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+    <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <AuthProvider>
@@ -33,11 +35,13 @@ createRoot(document.getElementById('root')).render(
                 <Route path="customers/:id" element={<CustomerDetail />} />
                 <Route path="knowledge" element={<KnowledgeBase />} />
                 <Route path="settings" element={<Settings />} />
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>,
 )
