@@ -52,6 +52,8 @@ packaging==26.4
 pillow==13.0.0
 pluggy==1.7.0
 protobuf==7.37.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pwdlib==0.4.2
 py-rust-stemmers==0.1.8
 pycparser==3.12
