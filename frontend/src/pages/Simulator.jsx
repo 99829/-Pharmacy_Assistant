@@ -82,10 +82,10 @@ export default function Simulator() {
   const lastTrace = selectedTrace || [...messages].reverse().find((m) => m.trace)
 
   return (
-    <div className="grid h-[calc(100vh-3rem)] grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
-      <div className="card flex min-h-0 flex-col overflow-hidden">
+    <div className="grid grid-cols-1 gap-4 lg:h-[calc(100vh-3rem)] lg:grid-cols-[1fr_360px]">
+      <div className="card flex h-[calc(100dvh-5.5rem)] min-h-0 flex-col overflow-hidden lg:h-auto">
         <div className="flex items-center gap-3 border-b bg-emerald-700 px-4 py-3 text-white">
-          <select className="rounded bg-emerald-800 px-2 py-1 text-sm" value={phone || ''} onChange={(e) => setParams({ phone: e.target.value })}>
+          <select className="min-w-0 max-w-[60%] truncate rounded bg-emerald-800 px-2 py-1 text-sm" value={phone || ''} onChange={(e) => setParams({ phone: e.target.value })}>
             {pharmacies.map((p) => <option key={p.phone} value={p.phone}>{p.name} ({p.tier}) · {p.phone}</option>)}
           </select>
           {pharmacy && <StatusBadge value={pharmacy.tier} />}
@@ -113,7 +113,7 @@ export default function Simulator() {
           <button className="btn-primary">Send</button>
         </form>
       </div>
-      <div className="card min-h-0 overflow-y-auto bg-slate-900 p-4 text-slate-100">
+      <div className="card max-h-[70vh] min-h-0 overflow-y-auto bg-slate-900 p-4 text-slate-100 lg:max-h-none">
         <div className="mb-3 font-semibold">🔍 Agent Trace</div>
         <Trace message={lastTrace} />
       </div>

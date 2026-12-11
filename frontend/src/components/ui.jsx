@@ -149,7 +149,7 @@ export function ToastProvider({ children }) {
 
 export const PageHeader = ({ title, children }) => (
   <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <h1 className="text-2xl font-bold">{title}</h1>
+    <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
     <div className="flex flex-wrap items-center gap-2">{children}</div>
   </div>
 )

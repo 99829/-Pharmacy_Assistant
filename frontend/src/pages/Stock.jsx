@@ -60,7 +60,7 @@ function MedicineModal({ med, onClose }) {
   const input = (k, label, type = 'text') => <Field label={label}><input className="input" type={type} value={form[k]} onChange={set(k)} /></Field>
   return (
     <Modal open onClose={onClose} title={editing ? `Edit · ${med.name}` : 'Add medicine'}>
-      <div className="grid max-h-[65vh] grid-cols-2 gap-x-3 overflow-y-auto">
+      <div className="grid max-h-[65vh] grid-cols-1 gap-x-3 overflow-y-auto sm:grid-cols-2">
         {!editing && <>{input('sku', 'SKU (e.g. CET10-10)')}{input('name', 'Name')}{input('generic_name', 'Generic name')}{input('strength', 'Strength')}
           <Field label="Form"><select className="input" value={form.form} onChange={set('form')}>{FORMS.map((f) => <option key={f}>{f}</option>)}</select></Field>
           <Field label="Category"><select className="input" value={form.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
