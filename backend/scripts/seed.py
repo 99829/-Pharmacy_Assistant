@@ -29,6 +29,7 @@ from app.db.base import Base
 from app.db.enums import ActorType, AdminRole, StockMovementReason, Tier, Zone
 from app.default_settings import DEFAULT_SETTINGS
 from app.security import hash_password
+from scripts.seed_orders import seed_order_history
 
 # ---------------------------------------------------------------------------
 # Fixed demo data (used in the docs, demo script and tests)
@@ -303,7 +304,6 @@ def print_report(report: SeedReport) -> None:
     print("\n  Demo logins:")
     for email, _, role, password in DEMO_ADMINS:
         print(f"    {role:<5}  {email:<16} / {password}")
-    print("\n  Next: order history is added in Step 1.10.\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -314,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reset", action="store_true", help="delete ALL existing data first")
     parser.add_argument("--seed", type=int, default=42, help="random seed (default 42)")
     parser.add_argument("--pharmacies", type=int, default=40, help="number of pharmacies")
+    parser.add_argument("--months", type=int, default=12, help="months of order history (0 = none)")
     args = parser.parse_args(argv)
 
     from app.db.session import SessionLocal  # imported here so tests can use their own DB
@@ -327,8 +328,17 @@ def main(argv: list[str] | None = None) -> int:
             reset_database(db)
             print("🗑️  Existing data deleted.")
         report = seed_master_data(db, seed=args.seed, pharmacy_count=args.pharmacies)
+        history = None
+        if args.months > 0:
+            print(f"⏳ Generating {args.months} months of orders (about a minute)...")
+            history = seed_order_history(db, seed=args.seed, months=args.months)
 
     print_report(report)
+    if history:
+        print(f"  Orders: {history.orders} since {history.first_day} "
+              f"({', '.join(f'{s} {n}' for s, n in history.statuses.most_common())})")
+        print(f"  Restocks: {history.restocks}, payments: {history.payments}, "
+              f"churned: {', '.join(history.churned)}\n")
     return 0
 
 
