@@ -10,6 +10,7 @@ const NAV = [
   ['/simulator', '💬', 'Chat Simulator'],
   ['/stock', '💊', 'Stock'],
   ['/customers', '🏪', 'Customers'],
+  ['/knowledge', '📚', 'Knowledge Base'],
   ['/settings', '⚙️', 'Settings'],
 ]
 

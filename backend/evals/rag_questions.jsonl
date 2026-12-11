@@ -1,0 +1,27 @@
+{"q": "azithromycin side effects", "ing": "azithromycin", "section": "SIDE_EFFECTS"}
+{"q": "azee ke side effects kya hai", "ing": "azithromycin", "section": "SIDE_EFFECTS"}
+{"q": "what is paracetamol used for", "ing": "paracetamol", "section": "USES"}
+{"q": "dolo kab use karte hai", "ing": "paracetamol", "section": "USES"}
+{"q": "how to store amoxicillin", "ing": "amoxicillin", "section": "STORAGE"}
+{"q": "pantoprazole with clopidogrel interaction", "ing": "pantoprazole", "section": "INTERACTIONS"}
+{"q": "can metformin be given in pregnancy", "ing": "metformin", "section": "SPECIAL_POPULATIONS"}
+{"q": "who should not take ciprofloxacin", "ing": "ciprofloxacin", "section": "CONTRAINDICATIONS"}
+{"q": "cetirizine drowsiness warning", "ing": "cetirizine", "section": "WARNINGS"}
+{"q": "ibuprofen dose for adults", "ing": "ibuprofen", "section": "DOSAGE"}
+{"q": "omeprazole long term use risks", "ing": "omeprazole", "section": "WARNINGS"}
+{"q": "amlodipine common side effects swelling", "ing": "amlodipine", "section": "SIDE_EFFECTS"}
+{"q": "atorvastatin muscle pain", "ing": "atorvastatin", "section": "WARNINGS"}
+{"q": "montelukast mood changes", "ing": "montelukast", "section": "WARNINGS"}
+{"q": "doxycycline in children teeth", "ing": "doxycycline", "section": "SPECIAL_POPULATIONS"}
+{"q": "metronidazole alcohol", "ing": "metronidazole", "section": "INTERACTIONS"}
+{"q": "telmisartan pregnancy", "ing": "telmisartan", "section": "SPECIAL_POPULATIONS"}
+{"q": "glimepiride low blood sugar", "ing": "glimepiride", "section": "WARNINGS"}
+{"q": "nimesulide children ban", "ing": "nimesulide", "section": "WARNINGS"}
+{"q": "storage of paracetamol syrup in summer", "ing": "paracetamol", "section": "STORAGE"}
+{"q": "medicine for acidity heartburn", "use": true, "ing_any": ["pantoprazole", "omeprazole", "rabeprazole", "esomeprazole", "ranitidine", "famotidine"]}
+{"q": "medicine for allergy runny nose", "use": true, "ing_any": ["cetirizine", "levocetirizine", "fexofenadine", "montelukast", "loratadine"]}
+{"q": "medicine for type 2 diabetes", "use": true, "ing_any": ["metformin", "glimepiride", "gliclazide", "sitagliptin", "vildagliptin", "teneligliptin"]}
+{"q": "medicine for high blood pressure", "use": true, "ing_any": ["amlodipine", "telmisartan", "losartan", "metoprolol"]}
+{"q": "how to change a car tyre", "not_found": true}
+{"q": "best cricket bat for kids", "not_found": true}
+{"q": "share market tips today", "not_found": true}

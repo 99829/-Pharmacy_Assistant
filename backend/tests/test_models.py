@@ -23,6 +23,8 @@ EXPECTED_TABLES = {
     "conversations",
     "messages",
     "audit_log",
+    "kb_documents",
+    "kb_chunks",
 }
 
 

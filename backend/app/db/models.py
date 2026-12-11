@@ -26,6 +26,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -375,3 +376,41 @@ class AuditLog(Base):
     entity_id: Mapped[int | None] = mapped_column(Integer)
     details: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+# ---------------------------------------------------------------------------
+# Knowledge base (medicine information RAG)
+# ---------------------------------------------------------------------------
+
+
+class KbDocument(Base):
+    """One source document: an openFDA label or a manual note, for one ingredient."""
+
+    __tablename__ = "kb_documents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ingredient_key: Mapped[str] = mapped_column(String(100), index=True)  # 'paracetamol'
+    source: Mapped[str] = mapped_column(String(20))  # 'FDA_LABEL' | 'MANUAL'
+    title: Mapped[str] = mapped_column(String(255))
+    url: Mapped[str | None] = mapped_column(String(500))
+    label_date: Mapped[str | None] = mapped_column(String(20))  # '2024-05-01'
+    content_hash: Mapped[str] = mapped_column(String(64))
+    fetched_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    chunks: Mapped[list["KbChunk"]] = relationship(back_populates="document", cascade="all, delete-orphan")
+
+
+class KbChunk(Base):
+    """A searchable passage (~300 words) from one section of a document."""
+
+    __tablename__ = "kb_chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("kb_documents.id", ondelete="CASCADE"), index=True)
+    ingredient_key: Mapped[str] = mapped_column(String(100), index=True)
+    section: Mapped[str] = mapped_column(String(30), index=True)  # USES, SIDE_EFFECTS, ...
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary)  # float32 vector
+
+    document: Mapped[KbDocument] = relationship(back_populates="chunks")

@@ -6,6 +6,7 @@ import { AuthProvider, RequireAuth } from './auth'
 import { ToastProvider } from './components/ui'
 import Layout from './Layout'
 import Customers from './pages/Customers'
+import KnowledgeBase from './pages/KnowledgeBase'
 import CustomerDetail from './pages/CustomerDetail'
 import Login from './pages/Login'
 import Orders from './pages/Orders'
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="stock" element={<Stock />} />
                 <Route path="customers" element={<Customers />} />
                 <Route path="customers/:id" element={<CustomerDetail />} />
+                <Route path="knowledge" element={<KnowledgeBase />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
             </Routes>

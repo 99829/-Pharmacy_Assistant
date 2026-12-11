@@ -1,0 +1,23 @@
+{
+  "cases": 27,
+  "results": {
+    "bm25": {
+      "hit@4": 0.792,
+      "mrr": 0.729,
+      "gate_refusals": "3/3",
+      "gate_wrong_blocks": 2
+    },
+    "dense": {
+      "hit@4": 0.958,
+      "mrr": 0.858,
+      "gate_refusals": "2/3",
+      "gate_wrong_blocks": 1
+    },
+    "hybrid": {
+      "hit@4": 0.875,
+      "mrr": 0.854,
+      "gate_refusals": "2/3",
+      "gate_wrong_blocks": 1
+    }
+  }
+}

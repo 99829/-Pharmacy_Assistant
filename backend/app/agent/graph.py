@@ -28,6 +28,11 @@ from app.db.enums import ActorType, Channel, OrderStatus
 from app.db.enums import ConversationState as CS
 from app.db.models import Medicine, Order, Pharmacy
 from app.errors import InsufficientStockError, InvalidTransitionError
+from app.kb.answer import (
+    DISCLAIMER, EMERGENCY, INFO_SECTIONS, Generator, build_query, composition_answer, find_by_use,
+    format_answer, grounded_answer, ingredients_of, llm_generate, safety_reply, substitutes,
+)
+from app.kb.search import retrieve
 from app.services import inventory, orders
 from app.services.matching import MatchStatus, MedicineIndex
 from app.services.pricing import line_for, load_pricing_rules, price_order
@@ -140,6 +145,8 @@ def load_context(state: AgentState, config: RunnableConfig) -> dict:
 
 def understand(state: AgentState, config: RunnableConfig) -> dict:
     text = state["message"]
+    if EMERGENCY.search(text):
+        return {"intent": "SAFETY", "understanding": None, "_trace": {"safety": "emergency"}}
     if state["state"] == CS.AWAITING_CLARIFICATION and re.fullmatch(r"\s*\d{1,4}\s*(mg)?\s*", text, re.I):
         return {"intent": "CLARIFY", "understanding": None, "_trace": {"fast_path": "clarify"}}
     if (u := fast_path(text, state["state"] == CS.AWAITING_CONFIRMATION)) is not None:
@@ -279,7 +286,8 @@ def stock(state: AgentState, config: RunnableConfig) -> dict:
     days = get_typed(db, "expiry_alert_days")
     label = {"OK": "Available", "EXPIRING": "Available", "LOW": "Low", "OUT": "Out of stock", "EXPIRED": "Out of stock"}
     rows = [(m.name, label[inventory.stock_status(m, today=today, expiry_days=days)]) for m in meds]
-    return {"reply": replies.stock_answer(rows, notes), "_trace": {"rows": rows}}
+    context = {**state["context"], "last_medicine_ids": [m.id for m in meds][:5]} if meds else state["context"]
+    return {"reply": replies.stock_answer(rows, notes), "context": context, "_trace": {"rows": rows}}
 
 
 def price(state: AgentState, config: RunnableConfig) -> dict:
@@ -290,7 +298,8 @@ def price(state: AgentState, config: RunnableConfig) -> dict:
     for m in meds:
         line = price_order([line_for(m, 1)], rules).lines[0]
         rows.append((m.name, line.line_total, line.discount_pct, m.mrp or 0))
-    return {"reply": replies.price_answer(rows, notes)}
+    context = {**state["context"], "last_medicine_ids": [m.id for m in meds][:5]} if meds else state["context"]
+    return {"reply": replies.price_answer(rows, notes), "context": context}
 
 
 def help_node(state: AgentState, config: RunnableConfig) -> dict:
@@ -298,8 +307,71 @@ def help_node(state: AgentState, config: RunnableConfig) -> dict:
     return {"reply": fn(state["pharmacy_name"])}
 
 
+def _offer(db: Session, pharmacy: Pharmacy, med: Medicine, today: date) -> str:
+    """Info answers end with stock + this pharmacy's price, so information can turn into an order."""
+    status = inventory.stock_status(med, today=today, expiry_days=get_typed(db, "expiry_alert_days"))
+    label = {"OK": "🟢 Available", "EXPIRING": "🟢 Available", "LOW": "🟡 Low stock"}.get(status, "🔴 Out of stock")
+    unit = price_order([line_for(med, 1)], load_pricing_rules(db, pharmacy.tier)).lines[0].line_total
+    return f"{label}: *{med.name}* · {replies.inr(unit)}/pack incl. GST. Reply *need 10 {med.name.lower()}* to order."
+
+
 def info(state: AgentState, config: RunnableConfig) -> dict:
-    return {"reply": replies.info_coming_soon()}  # RAG arrives in Phase 5
+    """MEDICINE_INFO (RAG), FIND_BY_USE, SUBSTITUTE, and safety replies."""
+    db, today = _deps(config)
+    generate: Generator = config["configurable"].get("generator") or llm_generate
+    text, intent, u = state["message"], state["intent"], state.get("understanding")
+    if (safe := safety_reply(text)) is not None:
+        return {"reply": safe, "_trace": {"safety": True}}
+    pharmacy = db.get(Pharmacy, state["pharmacy_id"])
+
+    if intent == "FIND_BY_USE":
+        condition = (u.condition if u and u.condition else text)
+        picked, hits = find_by_use(db, condition)
+        if not picked:
+            return {"reply": f"I don't have reliable label information for *{condition}*. Please ask about a specific medicine.",
+                    "_trace": {"condition": condition, "hits": len(hits)}}
+        lines = [f"• *{m.name}* ({m.generic_name}) · used for: {h.text.split(chr(10), 1)[-1][:90]}…" for m, h in picked]
+        reply = (f"For *{condition}*, we stock:\n" + "\n".join(lines) + f"\n\n{DISCLAIMER}\n"
+                 f"Ask e.g. *{picked[0][0].name.lower()} side effects*, or order with *need 10 {picked[0][0].name.lower()}*.")
+        return {"reply": reply, "_trace": {"condition": condition, "matched": [m.name for m, _ in picked]}}
+
+    meds, notes = _lookup(db, [i.raw_name for i in u.items]) if u and u.items else ([], [])
+    if not meds and state["context"].get("last_medicine_ids"):  # follow-up: "and storage?"
+        meds = [m for i in state["context"]["last_medicine_ids"] if (m := db.get(Medicine, i))]
+    if not meds:
+        return {"reply": "".join(f"{n}\n" for n in notes) + "Which medicine do you mean? e.g. *azee 500 side effects*"}
+    context = {**state["context"], "last_medicine_ids": [m.id for m in meds][:5]}
+
+    if intent == "SUBSTITUTE":
+        subs = substitutes(db, meds[0])
+        if not subs:
+            return {"reply": f"We don't stock another product with the same composition as *{meds[0].name}*.", "context": context}
+        lines = [_offer(db, pharmacy, m, today) for m in subs[:4]]
+        return {"reply": f"Same composition as *{meds[0].name}*:\n" + "\n".join(lines), "context": context,
+                "_trace": {"substitutes": [m.name for m in subs]}}
+
+    types = list(u.info_types) if u else []
+    if types == ["COMPOSITION"]:
+        return {"reply": composition_answer(meds[:3], db), "context": context}
+
+    ingredients = ingredients_of(db, meds)
+    keys = [i.name for i in ingredients]
+    sections = sorted({s for t in types for s in INFO_SECTIONS.get(t, [])}) or None
+    query = build_query(text, ingredients, types)
+    hits = retrieve(db, query, ingredient_keys=keys, sections=sections)
+    if not hits and sections:  # widen to all sections before giving up
+        hits = retrieve(db, query, ingredient_keys=keys)
+    trace = {"query": query, "ingredients": keys, "sections": sections,
+             "retrieved": [f"#{h.chunk_id} {h.ingredient_key}/{h.section} cos={h.dense} rrf={h.score}" for h in hits]}
+    if not hits:
+        return {"reply": f"I don't have reliable information on that for *{meds[0].name}*. Please check the pack insert.\n\n"
+                         + composition_answer(meds[:1], db), "context": context, "_trace": trace}
+    answer, usage = grounded_answer(text, hits, generate)
+    trace.update(usage)
+    if answer is None:
+        return {"reply": f"The label doesn't answer that for *{meds[0].name}*. Please check with a pharmacist or the pack insert.",
+                "context": context, "_trace": trace}
+    return {"reply": format_answer(answer, hits, _offer(db, pharmacy, meds[0], today)), "context": context, "_trace": trace}
 
 
 def save_state(state: AgentState, config: RunnableConfig) -> dict:
@@ -328,6 +400,7 @@ BRANCHES = {
     "STOCK_QUERY": ("stock", stock), "PRICE_QUERY": ("price", price), "CLARIFY": ("clarify", clarify),
     "GREETING_HELP": ("help", help_node), "UNKNOWN": ("help", help_node),
     "MEDICINE_INFO": ("info", info), "FIND_BY_USE": ("info", info), "SUBSTITUTE": ("info", info),
+    "SAFETY": ("info", info),
 }
 
 
@@ -358,10 +431,11 @@ class AgentResult:
 
 
 def run_agent(db: Session, pharmacy_id: int, text: str, *, understander: Understander = llm_understand,
-              today: date | None = None) -> AgentResult:
+              today: date | None = None, generator: Generator | None = None) -> AgentResult:
     """Handle one incoming message. Flushes; the caller commits."""
     started = time.perf_counter()
-    config = {"configurable": {"db": db, "understander": understander, "today": today or date.today()}}
+    config = {"configurable": {"db": db, "understander": understander, "today": today or date.today(),
+                               "generator": generator}}
     out = GRAPH.invoke({"pharmacy_id": pharmacy_id, "message": text, "trace": []}, config)
     return AgentResult(reply=out["reply"], intent=out.get("intent"), trace=out["trace"],
                        latency_ms=round((time.perf_counter() - started) * 1000))

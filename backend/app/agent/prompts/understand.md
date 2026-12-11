@@ -39,6 +39,11 @@ Examples:
 "azee hai kya?" -> STOCK_QUERY, items [azee x1]
 "dolo 650 rate?" -> PRICE_QUERY, items [dolo 650 x1]
 "azee side effects" -> MEDICINE_INFO, items [azee x1], info_types [SIDE_EFFECTS]
+"dolo 650 kab use karte hai" -> MEDICINE_INFO, items [dolo 650 x1], info_types [USES]
+"pan 40 with clopidogrel le sakte?" -> MEDICINE_INFO, items [pan 40 x1, clopidogrel x1], info_types [INTERACTIONS]
+"augmentin 625 me kya hai" -> MEDICINE_INFO, items [augmentin 625 x1], info_types [COMPOSITION]
+"and storage?" (follow-up, no medicine named) -> MEDICINE_INFO, items [], info_types [STORAGE]
+"pregnancy me de sakte hai?" -> MEDICINE_INFO, items [], info_types [SPECIAL_POPULATIONS]
 "acidity ke liye kya hai" -> FIND_BY_USE, condition "acidity"
 "pan 40 nahi hai, alternative?" -> SUBSTITUTE, items [pan 40 x1]
 "hi" -> GREETING_HELP
