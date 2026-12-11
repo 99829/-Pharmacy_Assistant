@@ -30,6 +30,7 @@ from sqlalchemy.engine import Engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 
 from app.db.base import Base  # noqa: E402
+from app.api.deps import get_today  # noqa: E402
 from app.db.session import build_engine, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from scripts.seed import seed_master_data  # noqa: E402
@@ -117,6 +118,7 @@ def client(seeded_engine) -> Iterator[TestClient]:
             session.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_today] = lambda: TEST_TODAY  # statuses don't drift with the calendar
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

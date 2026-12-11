@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.enums import ActorType, Category, OrderStatus, Tier, Zone
 from app.db.models import Medicine, Order, OrderItem, Pharmacy
-from app.errors import NotFoundError, ValidationFailedError
+from app.errors import ConflictError, NotFoundError, ValidationFailedError
 from app.services.audit import log_event
 from app.services.pricing import to_money
 
@@ -37,7 +37,8 @@ def get_by_phone(db: Session, phone: str) -> Pharmacy | None:
     )
 
 
-def _get(db: Session, pharmacy_id: int) -> Pharmacy:
+def get_pharmacy(db: Session, pharmacy_id: int) -> Pharmacy:
+    """The pharmacy, or NotFoundError (inactive ones too: admins can still see them)."""
     pharmacy = db.get(Pharmacy, pharmacy_id)
     if pharmacy is None:
         raise NotFoundError("Pharmacy not found", pharmacy_id=pharmacy_id)
@@ -117,7 +118,7 @@ class PharmacyDetail(PharmacySummary):
 
 
 def pharmacy_detail(db: Session, pharmacy_id: int, *, top_n: int = 5) -> PharmacyDetail:
-    _get(db, pharmacy_id)
+    get_pharmacy(db, pharmacy_id)
     summary = _summary(db.execute(_summary_query().where(Pharmacy.id == pharmacy_id)).one())
 
     sales = (
@@ -155,7 +156,7 @@ def update_pharmacy(
     admin_id: int | None = None,
 ) -> Pharmacy:
     """Edit tier / credit limit / active flag. Records old -> new in the audit log."""
-    pharmacy = _get(db, pharmacy_id)
+    pharmacy = get_pharmacy(db, pharmacy_id)
     if credit_limit is not None and credit_limit < 0:
         raise ValidationFailedError("Credit limit can't be negative")
     changes = {}
@@ -179,7 +180,7 @@ def record_payment(
     note: str | None = None,
 ) -> Pharmacy:
     """Money received: reduces the outstanding balance (can't pay more than owed)."""
-    pharmacy = _get(db, pharmacy_id)
+    pharmacy = get_pharmacy(db, pharmacy_id)
     amount = to_money(amount)
     if amount <= 0:
         raise ValidationFailedError("Payment must be more than zero", amount=amount)
@@ -193,4 +194,31 @@ def record_payment(
               entity_type="pharmacy", entity_id=pharmacy.id,
               details={"amount": amount, "balance_after": pharmacy.outstanding_balance, "note": note})
     db.flush()
+    return pharmacy
+
+
+def create_pharmacy(
+    db: Session,
+    *,
+    name: str,
+    phone: str,
+    zone: Zone,
+    tier: Tier = Tier.STANDARD,
+    credit_limit: Decimal = Decimal("50000"),
+    owner_name: str | None = None,
+    address: str | None = None,
+    admin_id: int | None = None,
+) -> Pharmacy:
+    """Register a new customer. The phone is its chat identity, so it must be unique."""
+    phone = normalize_phone(phone)
+    if not re.fullmatch(r"91[6-9]\d{9}", phone):
+        raise ValidationFailedError("Phone must be an Indian mobile number", phone=phone)
+    if db.scalar(select(Pharmacy).where(Pharmacy.phone == phone)):
+        raise ConflictError("A pharmacy with this phone already exists", phone=phone)
+    pharmacy = Pharmacy(name=name, phone=phone, zone=zone, tier=tier, owner_name=owner_name,
+                        address=address, credit_limit=to_money(credit_limit))
+    db.add(pharmacy)
+    db.flush()
+    log_event(db, actor_type=ActorType.ADMIN, actor_id=admin_id, action="PHARMACY_CREATED",
+              entity_type="pharmacy", entity_id=pharmacy.id, details={"name": name, "phone": phone})
     return pharmacy

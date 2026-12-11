@@ -11,6 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api import admin_medicines, admin_orders, admin_pharmacies
 from app.config import get_settings
 from app.db.session import get_db
 from app.errors import register_error_handlers
@@ -35,6 +36,8 @@ def create_app() -> FastAPI:
     )
 
     register_error_handlers(app)
+    for module in (admin_orders, admin_medicines, admin_pharmacies):
+        app.include_router(module.router)
 
     @app.get("/health", tags=["system"])
     def health(db: Session = Depends(get_db)) -> dict[str, str]:

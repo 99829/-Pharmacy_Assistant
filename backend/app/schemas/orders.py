@@ -4,7 +4,7 @@ from decimal import Decimal
 from pydantic import Field, field_validator
 
 from app.db.enums import Channel, OrderStatus
-from app.schemas.common import InputModel, ORMModel
+from app.schemas.common import AuditEventOut, InputModel, ORMModel
 
 
 class OrderItemIn(InputModel):
@@ -77,3 +77,11 @@ class OrderOut(OrderSummaryOut):
     dispatched_at: datetime | None
     delivered_at: datetime | None
     cancelled_at: datetime | None
+
+
+class OrderDetailOut(OrderOut):
+    timeline: list[AuditEventOut] = []
+
+
+class NotesIn(InputModel):
+    notes: str | None = Field(None, max_length=1000)

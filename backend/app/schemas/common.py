@@ -1,6 +1,9 @@
+from datetime import datetime
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.db.enums import ActorType
 
 T = TypeVar("T")
 
@@ -37,3 +40,13 @@ class ErrorResponse(BaseModel):
     """Every error the API returns has this shape (documented in /docs)."""
 
     error: ErrorBody
+
+
+class AuditEventOut(ORMModel):
+    """One line in a timeline: who did what, when."""
+
+    action: str
+    actor_type: ActorType
+    actor_id: int | None
+    details: dict[str, Any] | None
+    created_at: datetime

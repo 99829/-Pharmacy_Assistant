@@ -33,6 +33,13 @@ ALLOWED_TRANSITIONS: dict[OrderStatus, set[OrderStatus]] = {
 _TIMESTAMP = {S.DISPATCHED: "dispatched_at", S.DELIVERED: "delivered_at", S.CANCELLED: "cancelled_at"}
 
 
+def get_order(db: Session, order_id: int) -> Order:
+    order = db.get(Order, order_id)
+    if order is None:
+        raise NotFoundError("Order not found", order_id=order_id)
+    return order
+
+
 def next_order_number(db: Session, year: int) -> str:
     """ORD-2026-00001, ORD-2026-00002, ... (restarts each year)."""
     prefix = f"ORD-{year}-"
@@ -133,9 +140,7 @@ def change_status(
     reason: str | None = None,
 ) -> Order:
     """The only way an order's status changes. Illegal moves raise ConflictError."""
-    order = db.get(Order, order_id)
-    if order is None:
-        raise NotFoundError("Order not found", order_id=order_id)
+    order = get_order(db, order_id)
     old = order.status
     if new_status not in ALLOWED_TRANSITIONS[old]:
         raise InvalidTransitionError(f"Order {order.order_number} can't go from {old} to {new_status}",
@@ -178,3 +183,13 @@ def deliver(db: Session, order_id: int, **kw) -> Order:
 
 def cancel(db: Session, order_id: int, reason: str, **kw) -> Order:
     return change_status(db, order_id, S.CANCELLED, reason=reason, **kw)
+
+
+def set_notes(db: Session, order_id: int, notes: str | None, *, actor_id: int | None = None) -> Order:
+    """Free-text admin notes on an order (any status)."""
+    order = get_order(db, order_id)
+    order.admin_notes = (notes or "").strip() or None
+    log_event(db, actor_type=ActorType.ADMIN, actor_id=actor_id, action="ORDER_NOTES_UPDATED",
+              entity_type="order", entity_id=order.id, details={"notes": order.admin_notes})
+    db.flush()
+    return order
