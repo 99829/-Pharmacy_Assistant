@@ -1,47 +1,201 @@
 # 💊 PharmaOrder AI
 
-A conversational ordering and medicine-information platform for pharma distributors.
+**An LLM agent + RAG system that lets pharmacies order medicines and ask drug questions over a WhatsApp-style chat, in English or Hinglish.**
 
-Pharmacies chat with an AI assistant to place orders and ask about medicines (uses, side effects, interactions, storage, substitutes), with answers cited from official drug labels. The distributor runs everything from a live admin dashboard.
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://pharmacy-assistant-black.vercel.app)
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![LangGraph](https://img.shields.io/badge/agent-LangGraph-purple)
+![Tests](https://img.shields.io/badge/tests-250%2B-success)
 
-> 🚧 Work in progress. Full README with demo, architecture and evaluation results coming soon.
+🔗 **Live demo:** https://pharmacy-assistant-black.vercel.app
+🔑 **Login:** `admin@demo.com` / `Admin@12345`, then open **💬 Chat Simulator**
+⏳ Free hosting: the first request can take ~50 s while the server wakes up.
 
-## Planned stack
-FastAPI · SQLAlchemy · LangGraph · Groq LLM · RAG (openFDA labels, Chroma, BM25) · React · Tailwind · WebSockets · PostgreSQL · Docker
+> A production-style portfolio project, deployed as a live demo with synthetic data. The chat uses a simulator with the same message format as WhatsApp, not a live WhatsApp number.
 
-## Run the backend locally
+---
 
-Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+## The problem
+
+Indian pharma distributors take orders from hundreds of pharmacies over WhatsApp and phone. Someone reads every message ("bhai 10 dolo 650 aur 5 pan-d bhejo"), checks stock, works out tier prices and types the order in by hand. It's slow, and mistakes cost money.
+
+## What it does
+
+| | |
+|---|---|
+| 🛒 **Ordering by chat** | *"need 20 dolo 650 and 5 azee 500"* → matched to the catalogue, stock-checked, priced with the pharmacy's tier discount + GST → *"Confirm? yes/no"* → order placed |
+| ✏️ **Multi-turn edits** | *"make dolo 30"*, *"remove azee"*, *"which Dolo? 1) 500 2) 650"* → *"2"* |
+| 📦 **Status, stock, price** | *"where is my order"*, *"azee hai kya?"*, *"pan 40 rate?"* |
+| 📚 **Medicine Q&A (RAG)** | *"azee side effects?"* → an answer **cited from FDA drug labels**, every sentence backed by a source |
+| 🔁 **Info → sales** | *"acidity ke liye kya hai?"* and same-composition substitutes, with live stock and price |
+| 🚑 **Safety** | Emergencies, personal-dose and diagnosis questions get a referral to a doctor or pharmacist, not an AI answer |
+| 🖥️ **Live dashboard** | Orders, stock, customers and the knowledge base update in real time over WebSockets, with the agent's step-by-step trace |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    P["📱 Pharmacy<br/>(Chat Simulator)"] -->|WhatsApp-format webhook| API
+    subgraph Backend["FastAPI backend"]
+        API[Webhook + REST API] --> AG[LangGraph agent]
+        AG --> SVC["Services<br/>pricing · stock · orders"]
+        AG --> RAG["RAG<br/>BGE embeddings + BM25"]
+        SVC --> BUS[Event bus]
+    end
+    AG <-->|understand only| LLM[(Groq LLM<br/>gpt-oss-120b)]
+    SVC --> DB[(PostgreSQL / SQLite)]
+    RAG --> DB
+    BUS -->|WebSocket| D["🖥️ React dashboard"]
+    API -->|WebSocket reply| P
+```
+
+**Deployed on free tiers:** Vercel (React) → Render (FastAPI) → Neon (PostgreSQL).
+
+### The agent graph
+
+```mermaid
+flowchart LR
+    A[load_context] --> B[understand]
+    B -->|NEW_ORDER| Q[build_quote]
+    B -->|CLARIFY| C[clarify]
+    B -->|MODIFY| M[modify]
+    B -->|CONFIRM| F[confirm]
+    B -->|CANCEL / STATUS| S[cancel · status]
+    B -->|STOCK / PRICE| K[stock · price]
+    B -->|MEDICINE_INFO / SAFETY| I[info · RAG]
+    Q & C & M & F & S & K & I --> Z[save_state]
+```
+
+1. **load_context**: who is chatting, the conversation state and any half-built cart
+2. **understand**: rule-based shortcuts first (emergency words, yes/no, numbers); the LLM only for real language
+3. **one branch**: deterministic code does the work (matching, stock, pricing, orders, RAG)
+4. **save_state**: remembers the state so the next message continues the conversation
+
+Every node is timed and logged, and the trace is shown live in the Chat Simulator.
+
+---
+
+## 📊 Evaluation
+
+All numbers are measured by scripts in [`backend/evals/`](backend/evals/).
+
+### Agent: 30 labelled messages (English + Hinglish)
+
+| Metric | Result |
+|---|---|
+| Intent accuracy | **100%** |
+| Item extraction precision / recall / F1 | **1.0 / 1.0 / 1.0** |
+
+### Retrieval: 27-question golden set (24 answerable + 3 off-topic)
+
+| Method | Hit@4 | MRR |
+|---|---|---|
+| BM25 (keywords) | 0.79 | 0.73 |
+| Hybrid (BM25 + dense, RRF) | 0.92 | **0.88** |
+| **Dense (BGE embeddings), chosen** | **1.00** | 0.87 |
+
+- **Relevance gate:** refused **3/3** off-topic questions (and wrongly blocked 1 of 24 real ones; the trade-off we chose for safety). Its threshold (0.60) was set from the score distribution: off-topic questions scored at most 0.56, real ones mostly 0.70 or more.
+- **Why dense won:** questions are about meaning ("is it safe in pregnancy?"), and BM25 added noise for paraphrased queries. Hybrid ranked slightly better (MRR) but missed some top-4 results.
+
+---
+
+## 🧠 Key design decisions
+
+| Decision | Why |
+|---|---|
+| **The LLM never touches money** | It only turns text into a validated schema. Pricing, discounts, GST and stock are deterministic, tested code. |
+| **Shortcuts before the LLM** | "yes", "haan", "2" and emergency words skip the model, which is faster, free and can't be misread. |
+| **Structured output (Pydantic)** | Code can check and act on the LLM's answer; free text can't safely trigger an order. |
+| **Oversell-proof stock** | A conditional SQL update inside a savepoint, with stock re-checked at confirm time. Two chats can't sell the same last strip. |
+| **Section-aware chunking** | Questions map to label sections (side effects → Adverse Reactions), so filtering by ingredient + section removes most wrong matches. |
+| **Citations or nothing** | Every sentence must cite `[n]`. A failed check gets one retry, then falls back to quoting the top source. |
+| **Events after commit** | Dashboard events are published only after the database commit, so the UI never shows an order that rolled back. |
+| **Channel adapter** | The webhook uses WhatsApp's payload format, so going live is one new adapter; the agent and services don't change. |
+| **Provider-agnostic LLM** | When Groq retired the original model, switching was a config change. |
+
+---
+
+## 🛠 Tech stack
+
+| Layer | Tools |
+|---|---|
+| **AI** | LangGraph, LangChain, Groq (`openai/gpt-oss-120b`), fastembed (`BAAI/bge-small-en-v1.5`), rank-bm25, NumPy |
+| **Backend** | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic, PyJWT, WebSockets |
+| **Data** | PostgreSQL (Neon) in production, SQLite locally, openFDA drug labels |
+| **Frontend** | React 19, Vite, Tailwind CSS 4, React Query, Recharts |
+| **Deploy** | Vercel, Render, Neon |
+
+---
+
+## 📁 Project structure
+
+```
+backend/
+  app/
+    agent/      LangGraph graph, LLM understanding, prompts, reply templates
+    kb/         RAG: ingest (fetch, chunk, embed), search (dense/BM25/RRF), cited answers + safety
+    services/   orders, inventory, pricing, catalogue matching, pharmacies
+    api/        REST + WebSocket endpoints (admin, chat webhook, auth, knowledge base)
+    channels/   WhatsApp-format simulator adapter
+    db/         SQLAlchemy models
+  alembic/      database migrations
+  evals/        agent + RAG evaluation scripts and results
+  scripts/      seed demo data, build the knowledge base, copy it to production
+  tests/        250+ pytest tests
+frontend/src/   React pages: Orders, Chat Simulator, Stock, Customers, Knowledge Base, Settings
+knowledge_base/ manual notes for India-only drugs
+docs/DEPLOY.md  free-tier deployment guide
+```
+
+---
+
+## 🚀 Run locally
+
+Requires Python 3.12, Node 20+ and [uv](https://docs.astral.sh/uv/). Get a free LLM key at [console.groq.com](https://console.groq.com).
 
 ```bash
-# 1. Create the environment (once). Kept outside OneDrive/project folder on purpose.
+# 1. Python environment (once)
 uv venv ~/.venvs/pharma-order-ai --python 3.12 --no-project
-
-# 2. Activate it
 #    Windows (PowerShell):  ~\.venvs\pharma-order-ai\Scripts\Activate.ps1
-#    Windows (Git Bash):    source ~/.venvs/pharma-order-ai/Scripts/activate
 #    macOS/Linux:           source ~/.venvs/pharma-order-ai/bin/activate
 
-# 3. Install packages
+# 2. Backend
 cd backend
 uv pip install -r requirements.txt
-
-# 4. Config: copy the example and fill in your keys
-cp .env.example .env
-
-# 5. Create tables and demo data
-alembic upgrade head
-python -m scripts.seed            # add --reset to wipe and re-seed
-
-# 6. Run
+cp .env.example .env               # add your GROQ_API_KEY
+alembic upgrade head               # create tables
+python -m scripts.seed             # demo data (40 pharmacies, catalogue, 12 months of orders)
+python -m scripts.ingest_kb        # knowledge base from openFDA (first run ~15 min, then cached)
 uvicorn app.main:app --reload      # http://localhost:8000/docs
-pytest                             # run tests
-```
 
-Frontend (second terminal):
-
-```bash
+# 3. Frontend (second terminal)
 cd frontend
 npm install
-npm run dev                        # http://localhost:5173  (login: admin@demo.com / Admin@12345)
+npm run dev                        # http://localhost:5173
 ```
+
+Log in with `admin@demo.com` / `Admin@12345` (or `staff@demo.com` / `Staff@12345`).
+
+### Tests and evals
+
+```bash
+cd backend
+pytest                             # 250+ tests, no LLM calls (the LLM is faked)
+python -m evals.run_rag            # retrieval ablation (free, no LLM)
+python -m evals.run                # agent eval on 30 messages (uses your Groq key)
+python -m scripts.chat_cli --trace # chat with the agent in the terminal
+```
+
+Deployment steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+---
+
+## ⚠️ Limitations and next steps
+
+- **Data:** pharmacies and orders are synthetic. Drug information comes from **US FDA labels**, so Indian pack inserts may differ; answers name their source.
+- **Coverage:** 45 of 56 catalogue ingredients have a source (missing: mostly vitamins and India-only drugs).
+- **Eval size:** 30 agent cases and 27 RAG questions. Good for catching regressions, too small for strong statistical claims.
+- **Free hosting:** the backend sleeps when idle; one process means in-memory rate limits and no horizontal scaling.
+- **Next:** cross-encoder reranker, LLM-as-judge faithfulness scoring, demand forecasting, voice-note orders, real WhatsApp adapter.
