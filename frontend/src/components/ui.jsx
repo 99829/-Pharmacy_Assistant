@@ -40,7 +40,7 @@ export function Drawer({ open, onClose, title, children, width = 'max-w-2xl' }) 
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/30" onClick={onClose}>
-      <div className={`h-full w-full ${width} overflow-y-auto bg-white p-6 shadow-xl`} onClick={(e) => e.stopPropagation()}>
+      <div className={`h-full w-full ${width} overflow-y-auto bg-white p-4 shadow-xl sm:p-6`} onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button className="btn-ghost" onClick={onClose}>✕</button>
@@ -55,7 +55,7 @@ export function Modal({ open, onClose, title, children }) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onClose}>
-      <div className="card w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="card max-h-[90dvh] w-full max-w-md overflow-y-auto p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
         <h2 className="mb-4 text-lg font-semibold">{title}</h2>
         {children}
       </div>
@@ -138,7 +138,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      <div className="fixed inset-x-3 top-16 z-50 flex flex-col gap-2 sm:inset-x-auto sm:top-auto sm:bottom-4 sm:right-4">
         {toasts.map((t) => (
           <div key={t.id} className={`max-w-sm rounded-lg px-4 py-3 text-sm text-white shadow-lg ${tones[t.tone]}`}>{t.text}</div>
         ))}

@@ -7,6 +7,6 @@
   .btn-primary { @apply bg-emerald-600 text-white hover:bg-emerald-700; }
   .btn-ghost { @apply border border-slate-300 bg-white hover:bg-slate-100; }
   .btn-danger { @apply bg-rose-600 text-white hover:bg-rose-700; }
-  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500; }
+  .input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-base outline-none focus:border-emerald-500 sm:text-sm focus:ring-1 focus:ring-emerald-500; }
   .card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
 }

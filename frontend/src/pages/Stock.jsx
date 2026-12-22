@@ -126,10 +126,10 @@ export default function Stock() {
         <KpiCard label="Expiring ≤ 30 days" value={count('EXPIRING')} tone={count('EXPIRING') ? 'amber' : 'slate'} />
         <KpiCard label="Expired" value={count('EXPIRED')} tone={count('EXPIRED') ? 'rose' : 'slate'} />
       </div>
-      <div className="mb-3 flex flex-wrap gap-2">
-        <input className="input max-w-64" placeholder="Search name, SKU, generic" value={filters.q} onChange={set('q')} />
-        <select className="input max-w-44" value={filters.category} onChange={set('category')}><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-        <select className="input max-w-40" value={filters.status} onChange={set('status')}><option value="">All statuses</option>{['OK', 'LOW', 'OUT', 'EXPIRING', 'EXPIRED'].map((s) => <option key={s}>{s}</option>)}</select>
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <input className="input col-span-2 sm:max-w-64" placeholder="Search name, SKU, generic" value={filters.q} onChange={set('q')} />
+        <select className="input sm:max-w-44" value={filters.category} onChange={set('category')}><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+        <select className="input sm:max-w-40" value={filters.status} onChange={set('status')}><option value="">All statuses</option>{['OK', 'LOW', 'OUT', 'EXPIRING', 'EXPIRED'].map((s) => <option key={s}>{s}</option>)}</select>
       </div>
       <DataTable rows={data?.items} total={data?.total} limit={LIMIT} offset={offset} onPage={setOffset} onRowClick={(r) => setDetail(r.id)}
         columns={[

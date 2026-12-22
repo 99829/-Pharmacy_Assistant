@@ -47,10 +47,10 @@ function Users() {
         { key: 'is_active', label: 'Active', render: (u) => (u.is_active ? '✓' : '—') },
       ]} />
       <div className="card mt-3 flex flex-wrap items-end gap-2 p-4">
-        <input className="input max-w-44" placeholder="Name" value={form.name} onChange={set('name')} />
-        <input className="input max-w-56" placeholder="Email" value={form.email} onChange={set('email')} />
-        <input className="input max-w-44" type="password" placeholder="Password (8+)" value={form.password} onChange={set('password')} />
-        <select className="input max-w-32" value={form.role} onChange={set('role')}><option>STAFF</option><option>ADMIN</option></select>
+        <input className="input sm:max-w-44" placeholder="Name" value={form.name} onChange={set('name')} />
+        <input className="input sm:max-w-56" placeholder="Email" value={form.email} onChange={set('email')} />
+        <input className="input sm:max-w-44" type="password" placeholder="Password (8+)" value={form.password} onChange={set('password')} />
+        <select className="input sm:max-w-32" value={form.role} onChange={set('role')}><option>STAFF</option><option>ADMIN</option></select>
         <button className="btn-primary" onClick={() => add.mutate()}>Add user</button>
       </div>
     </div>

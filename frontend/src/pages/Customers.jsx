@@ -22,7 +22,7 @@ function AddPharmacy({ onClose }) {
       <Field label="Name"><input className="input" value={form.name} onChange={set('name')} /></Field>
       <Field label="Owner"><input className="input" value={form.owner_name} onChange={set('owner_name')} /></Field>
       <Field label="WhatsApp number"><input className="input" value={form.phone} onChange={set('phone')} placeholder="98765 43210" /></Field>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Field label="Zone"><select className="input" value={form.zone} onChange={set('zone')}>{['NORTH', 'SOUTH', 'EAST', 'WEST'].map((z) => <option key={z}>{z}</option>)}</select></Field>
         <Field label="Tier"><select className="input" value={form.tier} onChange={set('tier')}>{['GOLD', 'SILVER', 'STANDARD'].map((t) => <option key={t}>{t}</option>)}</select></Field>
         <Field label="Credit ₹"><input className="input" type="number" value={form.credit_limit} onChange={set('credit_limit')} /></Field>
@@ -44,10 +44,10 @@ export default function Customers() {
   return (
     <div>
       <PageHeader title="Customers"><button className="btn-primary" onClick={() => setAdding(true)}>+ Register pharmacy</button></PageHeader>
-      <div className="mb-3 flex flex-wrap gap-2">
-        <input className="input max-w-64" placeholder="Search name, owner, phone" value={filters.q} onChange={set('q')} />
-        <select className="input max-w-36" value={filters.tier} onChange={set('tier')}><option value="">All tiers</option>{['GOLD', 'SILVER', 'STANDARD'].map((t) => <option key={t}>{t}</option>)}</select>
-        <select className="input max-w-36" value={filters.zone} onChange={set('zone')}><option value="">All zones</option>{['NORTH', 'SOUTH', 'EAST', 'WEST'].map((z) => <option key={z}>{z}</option>)}</select>
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <input className="input col-span-2 sm:max-w-64" placeholder="Search name, owner, phone" value={filters.q} onChange={set('q')} />
+        <select className="input sm:max-w-36" value={filters.tier} onChange={set('tier')}><option value="">All tiers</option>{['GOLD', 'SILVER', 'STANDARD'].map((t) => <option key={t}>{t}</option>)}</select>
+        <select className="input sm:max-w-36" value={filters.zone} onChange={set('zone')}><option value="">All zones</option>{['NORTH', 'SOUTH', 'EAST', 'WEST'].map((z) => <option key={z}>{z}</option>)}</select>
       </div>
       <DataTable rows={data?.items} total={data?.total} limit={LIMIT} offset={offset} onPage={setOffset} onRowClick={(r) => navigate(`/customers/${r.id}`)}
         columns={[

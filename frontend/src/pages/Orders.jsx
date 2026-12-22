@@ -85,7 +85,7 @@ function OrderDrawer({ id, onClose }) {
         {allowed.deliver && <button className="btn-primary" onClick={() => act.mutate({ action: 'deliver' })}>📦 Mark delivered</button>}
         {allowed.cancel && (
           <>
-            <input className="input max-w-48" placeholder="Cancel reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <input className="input sm:max-w-48" placeholder="Cancel reason" value={reason} onChange={(e) => setReason(e.target.value)} />
             <button className="btn-danger" disabled={reason.trim().length < 3} onClick={() => act.mutate({ action: 'cancel', body: { reason } })}>Cancel order</button>
           </>
         )}
@@ -125,19 +125,19 @@ export default function Orders() {
         <a className="btn-ghost" href={csv}>⬇ Export CSV</a>
       </PageHeader>
       <Kpis />
-      <div className="mb-3 flex flex-wrap gap-2">
-        <select className="input max-w-40" value={filters.status} onChange={set('status')}>
+      <div className="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <select className="input sm:max-w-40" value={filters.status} onChange={set('status')}>
           {STATUSES.map((s) => <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All statuses'}</option>)}
         </select>
-        <input className="input max-w-64" placeholder="Search order no., pharmacy, phone" value={filters.q} onChange={set('q')} />
-        <input className="input max-w-40" type="date" value={filters.from} onChange={set('from')} title="From" />
-        <input className="input max-w-40" type="date" value={filters.to} onChange={set('to')} title="To" />
+        <input className="input col-span-2 sm:max-w-64" placeholder="Search order no., pharmacy, phone" value={filters.q} onChange={set('q')} />
+        <input className="input sm:max-w-40" type="date" value={filters.from} onChange={set('from')} title="From" />
+        <input className="input sm:max-w-40" type="date" value={filters.to} onChange={set('to')} title="To" />
       </div>
       <DataTable
         rows={data?.items} total={data?.total} limit={LIMIT} offset={offset} onPage={setOffset}
         onRowClick={(r) => setSelected(r.id)}
         columns={[
-          { key: 'order_number', label: 'Order', render: (r) => <span className="font-mono text-xs">{r.order_number}</span> },
+          { key: 'order_number', label: 'Order', render: (r) => <span className="whitespace-nowrap font-mono text-xs">{r.order_number}</span> },
           { key: 'pharmacy', label: 'Pharmacy', render: (r) => r.pharmacy.name, sort: (r) => r.pharmacy.name },
           { key: 'total_amount', label: 'Total', className: 'text-right', render: (r) => formatINR(r.total_amount), sort: (r) => Number(r.total_amount) },
           { key: 'status', label: 'Status', render: (r) => <StatusBadge value={r.status} /> },
