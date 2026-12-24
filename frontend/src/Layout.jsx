@@ -8,7 +8,7 @@ import { useLiveEvents } from './hooks/useLiveEvents'
 
 const NAV = [
   ['/', '📦', 'Orders'],
-  ['/simulator', '💬', 'Chat Simulator'],
+  ['/conversations', '💬', 'Conversations'],
   ['/stock', '💊', 'Stock'],
   ['/customers', '🏪', 'Customers'],
   ['/knowledge', '📚', 'Knowledge Base'],

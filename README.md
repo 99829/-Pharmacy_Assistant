@@ -7,8 +7,14 @@
 ![LangGraph](https://img.shields.io/badge/agent-LangGraph-purple)
 ![Tests](https://img.shields.io/badge/tests-250%2B-success)
 
-🔗 **Live demo:** https://pharmacy-assistant-black.vercel.app
-🔑 **Login:** `admin@demo.com` / `Admin@12345`, then open **💬 Chat Simulator**
+Two apps, like in production:
+
+| | Link | Login |
+|---|---|---|
+| 🏪 **Pharmacy chat app** (stands in for WhatsApp) | [/chat](https://pharmacy-assistant-black.vercel.app/chat) | tap a demo pharmacy (phone login, no OTP in the demo) |
+| 🖥️ **Distributor dashboard** (staff only) | [/login](https://pharmacy-assistant-black.vercel.app/login) | `admin@demo.com` / `Admin@12345` |
+
+**Best demo:** open both side by side, order from the pharmacy app (*"need 20 dolo 650"* → *"haan"*), and watch the order and the agent's trace appear live in the dashboard (**💬 Conversations** and **📦 Orders**).
 ⏳ Free hosting: the first request can take ~50 s while the server wakes up.
 
 > A production-style portfolio project, deployed as a live demo with synthetic data. The chat uses a simulator with the same message format as WhatsApp, not a live WhatsApp number.
@@ -29,7 +35,7 @@ Indian pharma distributors take orders from hundreds of pharmacies over WhatsApp
 | 📚 **Medicine Q&A (RAG)** | *"azee side effects?"* → an answer **cited from FDA drug labels**, every sentence backed by a source |
 | 🔁 **Info → sales** | *"acidity ke liye kya hai?"* and same-composition substitutes, with live stock and price |
 | 🚑 **Safety** | Emergencies, personal-dose and diagnosis questions get a referral to a doctor or pharmacist, not an AI answer |
-| 🖥️ **Live dashboard** | Orders, stock, customers and the knowledge base update in real time over WebSockets, with the agent's step-by-step trace |
+| 🖥️ **Live dashboard** | Orders, stock, customers and the knowledge base update in real time over WebSockets; staff watch every conversation live with the agent's step-by-step trace |
 
 ---
 
@@ -37,7 +43,7 @@ Indian pharma distributors take orders from hundreds of pharmacies over WhatsApp
 
 ```mermaid
 flowchart LR
-    P["📱 Pharmacy<br/>(Chat Simulator)"] -->|WhatsApp-format webhook| API
+    P["📱 Pharmacy chat app<br/>(phone login)"] -->|WhatsApp-format messages| API
     subgraph Backend["FastAPI backend"]
         API[Webhook + REST API] --> AG[LangGraph agent]
         AG --> SVC["Services<br/>pricing · stock · orders"]
@@ -73,7 +79,7 @@ flowchart LR
 3. **one branch**: deterministic code does the work (matching, stock, pricing, orders, RAG)
 4. **save_state**: remembers the state so the next message continues the conversation
 
-Every node is timed and logged, and the trace is shown live in the Chat Simulator.
+Every node is timed and logged. Staff see the trace live in **💬 Conversations**; pharmacies never do.
 
 ---
 
@@ -112,6 +118,7 @@ All numbers are measured by scripts in [`backend/evals/`](backend/evals/).
 | **Section-aware chunking** | Questions map to label sections (side effects → Adverse Reactions), so filtering by ingredient + section removes most wrong matches. |
 | **Citations or nothing** | Every sentence must cite `[n]`. A failed check gets one retry, then falls back to quoting the top source. |
 | **Events after commit** | Dashboard events are published only after the database commit, so the UI never shows an order that rolled back. |
+| **Two separate apps** | Pharmacies log in by phone and see only their own chat, with no agent internals. Staff log in by email. Tokens carry a type, so a pharmacy token is rejected by every admin endpoint (tested). |
 | **Channel adapter** | The webhook uses WhatsApp's payload format, so going live is one new adapter; the agent and services don't change. |
 | **Provider-agnostic LLM** | When Groq retired the original model, switching was a config change. |
 
@@ -144,7 +151,7 @@ backend/
   evals/        agent + RAG evaluation scripts and results
   scripts/      seed demo data, build the knowledge base, copy it to production
   tests/        250+ pytest tests
-frontend/src/   React pages: Orders, Chat Simulator, Stock, Customers, Knowledge Base, Settings
+frontend/src/   React: pharmacy chat app (/chat) + staff dashboard (Orders, Conversations, Stock, Customers, Knowledge Base, Settings)
 knowledge_base/ manual notes for India-only drugs
 docs/DEPLOY.md  free-tier deployment guide
 ```
@@ -176,7 +183,7 @@ npm install
 npm run dev                        # http://localhost:5173
 ```
 
-Log in with `admin@demo.com` / `Admin@12345` (or `staff@demo.com` / `Staff@12345`).
+Pharmacy app: http://localhost:5173/chat (pick a demo pharmacy). Dashboard: log in with `admin@demo.com` / `Admin@12345` (or `staff@demo.com` / `Staff@12345`).
 
 ### Tests and evals
 

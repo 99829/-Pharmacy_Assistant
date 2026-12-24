@@ -35,7 +35,7 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 to-slate-100 p-4">
       <div className="card w-full max-w-sm p-8">
         <h1 className="text-2xl font-bold">💊 PharmaOrder AI</h1>
-        <p className="mb-6 text-sm text-slate-500">Distributor dashboard</p>
+        <p className="mb-6 text-sm text-slate-500">Distributor dashboard · staff only</p>
         <form onSubmit={submit} className="space-y-3">
           <input className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="username" />
           <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" autoComplete="current-password" />
@@ -50,6 +50,9 @@ export default function Login() {
             </button>
           ))}
         </div>
+        <a href="/chat" className="mt-4 block rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-800 hover:bg-emerald-100">
+          🏪 Are you a pharmacy? <b>Open the ordering chat →</b>
+        </a>
         <p className="mt-3 text-center text-xs text-slate-400">
           Free-tier demo: the first sign-in can take up to a minute while the server wakes up.
         </p>

@@ -30,3 +30,22 @@ export const get = (url, params) => api.get(url, { params }).then((r) => r.data)
 export const post = (url, body) => api.post(url, body).then((r) => r.data)
 export const patch = (url, body) => api.patch(url, body).then((r) => r.data)
 export const put = (url, body) => api.put(url, body).then((r) => r.data)
+
+/** The pharmacy app (/chat) has its own login, kept apart from staff sessions. */
+export const pharmacyApi = axios.create({ baseURL: API_URL })
+pharmacyApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem('pharmacy_token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+pharmacyApi.interceptors.response.use(
+  (r) => r,
+  (error) => {
+    if (error.response?.status === 401 && !error.config.url.includes('/pharmacy/login')) {
+      localStorage.removeItem('pharmacy_token')
+      localStorage.removeItem('pharmacy')
+      window.location.assign('/chat')
+    }
+    return Promise.reject(error)
+  },
+)
