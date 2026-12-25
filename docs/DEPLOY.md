@@ -1,6 +1,6 @@
 # Deploying PharmaOrder AI (free tier)
 
-Neon (Postgres) → Render (FastAPI backend) → Vercel (React frontend). About 20 minutes.
+Neon (Postgres) → Render (FastAPI backend) → Vercel (two React apps). About 20 minutes.
 
 ## 1. Database: Neon
 1. Create a project at neon.tech → copy the connection string (`postgresql://...?sslmode=require`).
@@ -19,10 +19,15 @@ Neon (Postgres) → Render (FastAPI backend) → Vercel (React frontend). About 
 3. Fill the three secret values: `DATABASE_URL` (Neon), `GROQ_API_KEY`, `CORS_ORIGINS` (your Vercel URL from step 3; put a placeholder first, update after).
 4. Wait for the deploy → open `https://<service>.onrender.com/health` → should say `"database":"ok"`.
 
-## 3. Frontend: Vercel
-1. Vercel → **Add New Project** → the repo → **Root Directory: `frontend`** (Vite is auto-detected).
-2. Environment variable: `VITE_API_URL = https://<service>.onrender.com` (WebSockets automatically use `wss://`).
-3. Deploy → copy the URL → put it in Render's `CORS_ORIGINS` → Render redeploys.
+## 3. Frontends: two Vercel projects
+Create one project per app (Vercel → **Add New Project** → the repo; Vite is auto-detected):
+
+| Project | Root Directory | Environment variables |
+|---|---|---|
+| Staff dashboard | `admin-dashboard` | `VITE_API_URL=https://<service>.onrender.com`, `VITE_CHAT_URL=<chat app URL>` |
+| Pharmacy chat | `pharmacy-chat` | `VITE_API_URL=https://<service>.onrender.com`, `VITE_ADMIN_URL=<dashboard URL>` |
+
+WebSockets automatically use `wss://`. After both deploy, set Render's `CORS_ORIGINS` to both URLs, comma-separated, no spaces or trailing slash (e.g. `https://dash.vercel.app,https://chat.vercel.app`). Vite bakes env vars in at build time, so redeploy after changing them.
 
 ## Notes
 - Free Render sleeps after ~15 min idle; the first request takes ~50 s.

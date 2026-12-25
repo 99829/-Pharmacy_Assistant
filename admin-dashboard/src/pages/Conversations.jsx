@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { get } from '../api'
+import { CHAT_URL, get } from '../api'
 import { ChatMessages, Trace } from '../components/chat'
 import { StatusBadge } from '../components/ui'
 import { useSocket } from '../hooks/useSocket'
@@ -59,7 +59,7 @@ export default function Conversations() {
           empty={<p className="mt-6 text-center text-sm text-slate-500">No messages from this pharmacy yet.</p>} />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-slate-50 px-3 py-2 text-xs text-slate-500">
           <span>👀 Live view. Pharmacies chat from their own app.</span>
-          <a href="/chat" target="_blank" rel="noreferrer" className="btn-ghost text-xs">Open pharmacy app ↗</a>
+          <a href={CHAT_URL} target="_blank" rel="noreferrer" className="btn-ghost text-xs">Open pharmacy app ↗</a>
         </div>
       </div>
       <div className={`card min-h-0 overflow-y-auto bg-slate-900 p-4 text-slate-100 ${showTrace ? 'h-[calc(100dvh-5rem)]' : 'hidden'} lg:block lg:h-auto`}>

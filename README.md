@@ -7,7 +7,7 @@
 ![LangGraph](https://img.shields.io/badge/agent-LangGraph-purple)
 ![Tests](https://img.shields.io/badge/tests-250%2B-success)
 
-Two apps, like in production:
+Two separate apps with their own URLs, sharing one API (like in production):
 
 | | Link | Login |
 |---|---|---|
@@ -151,7 +151,8 @@ backend/
   evals/        agent + RAG evaluation scripts and results
   scripts/      seed demo data, build the knowledge base, copy it to production
   tests/        250+ pytest tests
-frontend/src/   React: pharmacy chat app (/chat) + staff dashboard (Orders, Conversations, Stock, Customers, Knowledge Base, Settings)
+pharmacy-chat/  React app for pharmacies: phone login + chat (uses /api/pharmacy/*, /ws/pharmacy)
+admin-dashboard/ React staff dashboard: Orders, Conversations, Stock, Customers, Knowledge Base, Settings (uses /api/admin/*)
 knowledge_base/ manual notes for India-only drugs
 docs/DEPLOY.md  free-tier deployment guide
 ```
@@ -177,13 +178,18 @@ python -m scripts.seed             # demo data (40 pharmacies, catalogue, 12 mon
 python -m scripts.ingest_kb        # knowledge base from openFDA (first run ~15 min, then cached)
 uvicorn app.main:app --reload      # http://localhost:8000/docs
 
-# 3. Frontend (second terminal)
-cd frontend
+# 3. Pharmacy chat app (second terminal)
+cd pharmacy-chat
+npm install
+npm run dev                        # http://localhost:5174
+
+# 4. Staff dashboard (third terminal)
+cd admin-dashboard
 npm install
 npm run dev                        # http://localhost:5173
 ```
 
-Pharmacy app: http://localhost:5173/chat (pick a demo pharmacy). Dashboard: log in with `admin@demo.com` / `Admin@12345` (or `staff@demo.com` / `Staff@12345`).
+Pharmacy app: http://localhost:5174 (pick a demo pharmacy). Dashboard: log in with `admin@demo.com` / `Admin@12345` (or `staff@demo.com` / `Staff@12345`).
 
 ### Tests and evals
 

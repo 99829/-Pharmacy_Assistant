@@ -22,7 +22,7 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: CORS_ORIGINS          # your Vercel URL, e.g. https://pharma-order-ai.vercel.app
+      - key: CORS_ORIGINS          # both Vercel URLs, comma-separated: https://dash.vercel.app,https://chat.vercel.app
         sync: false
       - key: LLM_PROVIDER
         value: groq
