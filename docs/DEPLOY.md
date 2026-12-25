@@ -24,7 +24,7 @@ Create one project per app (Vercel → **Add New Project** → the repo; Vite is
 
 | Project | Root Directory | Environment variables |
 |---|---|---|
-| Staff dashboard | `admin-dashboard` | `VITE_API_URL=https://<service>.onrender.com`, `VITE_CHAT_URL=<chat app URL>` |
+| Staff dashboard | `admin-dashboard` | `VITE_API_URL=https://<service>.onrender.com` |
 | Pharmacy chat | `pharmacy-chat` | `VITE_API_URL=https://<service>.onrender.com` |
 
 WebSockets automatically use `wss://`. After both deploy, set Render's `CORS_ORIGINS` to both URLs, comma-separated, no spaces or trailing slash (e.g. `https://dash.vercel.app,https://chat.vercel.app`). Vite bakes env vars in at build time, so redeploy after changing them.

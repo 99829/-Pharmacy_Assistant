@@ -13,11 +13,9 @@ import Login from './pages/Login'
 import Orders from './pages/Orders'
 import Settings from './pages/Settings'
 import Conversations from './pages/Conversations'
-import { CHAT_URL } from './api'
 import Stock from './pages/Stock'
 import './index.css'
 
-const ExternalRedirect = ({ to }) => { window.location.replace(to); return null }
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } })
 
@@ -31,7 +29,6 @@ createRoot(document.getElementById('root')).render(
             <Routes>
               <Route path="/login" element={<Login />} />
               {/* old link: the pharmacy chat now lives in its own app */}
-              <Route path="/chat" element={<ExternalRedirect to={CHAT_URL} />} />
               <Route element={<RequireAuth><Layout /></RequireAuth>}>
                 <Route index element={<Orders />} />
                 <Route path="conversations" element={<Conversations />} />

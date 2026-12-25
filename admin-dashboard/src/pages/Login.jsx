@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { CHAT_URL, errorMessage } from '../api'
+import { errorMessage } from '../api'
 import { useAuth } from '../auth'
 
 const DEMO = [
@@ -50,9 +50,6 @@ export default function Login() {
             </button>
           ))}
         </div>
-        <a href={CHAT_URL} className="mt-4 block rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-800 hover:bg-emerald-100">
-          🏪 Are you a pharmacy? <b>Open the ordering chat →</b>
-        </a>
         <p className="mt-3 text-center text-xs text-slate-400">
           Free-tier demo: the first sign-in can take up to a minute while the server wakes up.
         </p>

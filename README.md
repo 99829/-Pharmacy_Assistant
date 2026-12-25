@@ -11,8 +11,8 @@ Two separate apps with their own URLs, sharing one API (like in production):
 
 | | Link | Login |
 |---|---|---|
-| 🏪 **Pharmacy chat app** (stands in for WhatsApp) | [/chat](https://pharmacy-assistant-black.vercel.app/chat) | tap a demo pharmacy (phone login, no OTP in the demo) |
-| 🖥️ **Distributor dashboard** (staff only) | [/login](https://pharmacy-assistant-black.vercel.app/login) | `admin@demo.com` / `Admin@12345` |
+| 🏪 **Pharmacy chat app** (stands in for WhatsApp) | [pharmacy-assistant-kzpp.vercel.app](https://pharmacy-assistant-kzpp.vercel.app) | enter a demo pharmacy number (phone login, no OTP in the demo) |
+| 🖥️ **Distributor dashboard** (staff only) | [pharmacy-assistant-black.vercel.app](https://pharmacy-assistant-black.vercel.app/login) | `admin@demo.com` / `Admin@12345` |
 
 **Best demo:** open both side by side, order from the pharmacy app (*"need 20 dolo 650"* → *"haan"*), and watch the order and the agent's trace appear live in the dashboard (**💬 Conversations** and **📦 Orders**).
 ⏳ Free hosting: the first request can take ~50 s while the server wakes up.

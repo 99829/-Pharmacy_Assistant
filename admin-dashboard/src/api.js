@@ -3,7 +3,6 @@ import axios from 'axios'
 export const API_URL = import.meta.env.VITE_API_URL || ''
 export const WS_URL = (API_URL || window.location.origin).replace(/^http/, 'ws')
 // The pharmacy chat is a separate app with its own URL.
-export const CHAT_URL = import.meta.env.VITE_CHAT_URL || 'http://localhost:5174'
 
 export const api = axios.create({ baseURL: API_URL })
 
