@@ -3,7 +3,6 @@ import axios from 'axios'
 /** The pharmacy app talks only to the pharmacy API (/api/pharmacy/*, /ws/pharmacy). */
 export const API_URL = import.meta.env.VITE_API_URL || ''
 export const WS_URL = (API_URL || window.location.origin).replace(/^http/, 'ws')
-export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || 'http://localhost:5173'
 
 export const session = {
   token: () => localStorage.getItem('pharmacy_token'),

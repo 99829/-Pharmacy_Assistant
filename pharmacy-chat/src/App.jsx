@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ADMIN_URL, api, errorMessage, formatTime, session } from './api'
+import { api, errorMessage, formatTime, session } from './api'
 import { useSocket } from './useSocket'
 
 /**
@@ -63,7 +63,6 @@ function Login({ onLogin }) {
         <p className="mt-5 text-center text-xs text-slate-400">
           Free-tier demo: the first message can take up to a minute while the server wakes up.
         </p>
-        <p className="mt-2 text-center text-xs text-slate-400">Distributor staff? <a href={ADMIN_URL} className="text-emerald-700 underline">Open the dashboard</a></p>
       </div>
     </div>
   )
